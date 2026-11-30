@@ -1,4 +1,4 @@
-<!-- README_SYNC: source=working-tree; updated=2026-11-27 -->
+<!-- README_SYNC: source=working-tree; updated=2026-11-30 -->
 
 <div align="center">
 
@@ -38,8 +38,8 @@ If this project solves a real problem for you, leave a [Star](https://github.com
 
 <table>
 <tr>
-<td width="180"><a href="https://www.16688.com.cn/shop/SUB4AI"><img src="docs/assets/sponsors/sub4ai.png" alt="Sub4AI" width="150"></a></td>
-<td><a href="https://www.16688.com.cn/shop/SUB4AI">Sub4AI</a>: AI subscriptions and digital memberships (direct top-ups for major AI plans, ready-made AI accounts, and tool or software memberships), with self-service checkout and automatic delivery on the majority of items. Team and institutional procurement is available at <a href="https://sub4ai.com">sub4ai.com</a>, supporting corporate bank settlement and invoicing.</td>
+<td width="180"><a href="https://www.16688.store/shop/SUB4AI"><img src="docs/assets/sponsors/sub4ai.png" alt="Sub4AI" width="150"></a></td>
+<td><a href="https://www.16688.store/shop/SUB4AI">Sub4AI</a>: AI subscriptions and digital memberships (direct top-ups for major AI plans, ready-made AI accounts, and tool or software memberships), with self-service checkout and automatic delivery on the majority of items. Team and institutional procurement is available at <a href="https://sub4ai.com">sub4ai.com</a>, supporting corporate bank settlement and invoicing.</td>
 </tr>
 <tr>
 <td width="180"><a href="https://1keyapi.com"><img src="docs/assets/sponsors/1keyapi.png" alt="1KeyAPI" width="150"></a></td>
@@ -619,9 +619,12 @@ This project adapted ideas and reference structures from several open-source pro
 
 ## Other open-source projects by the author
 
-- [dyz-plain-talk-decoder](https://github.com/duyunzhoudyz/dyz-plain-talk-decoder) (Plain-Talk Decoder / 人话解码器): An information-filtering and substance-extraction assistant. Uses AI Agents to fetch, classify, fact-check, and strip filler or PR spin from articles, press releases, and videos, laying out the plain facts, subtext, and practical takeaways.
-- [dyz-med-paper-skills](https://github.com/duyunzhoudyz/dyz-med-paper-skills) (Medical Paper Writing Skills): Agent skills for Chinese clinicians and medical graduate students writing academic papers, with 32 skills covering PubMed literature search, statistical analysis, Chinese and English manuscript drafting, journal selection, submission, and peer-review rebuttal for Claude Code and Codex.
-- [dyz-patent-copyright-skills](https://github.com/duyunzhoudyz/dyz-patent-copyright-skills) (Patent & Software Copyright Skills): Agent skills and local utilities for patent, software copyright, and technical-standard workflows. Drafts and cross-checks only from user-provided materials to produce internal candidate drafts for professional review.
+| Project | Description |
+|---|---|
+| [CV-Tailor](https://github.com/duyunzhoudyz/CV-Tailor) (简小匠) | A no-sign-up, local-first web résumé studio built around the Master-to-Tailored workflow. Features a deterministic 6-dimension ATS audit and JD gap analysis, optional BYOK grounded rewrites and bilingual translation, and searchable vector A4 PDF / native `.docx` export (website: [cv-tailor.win](https://cv-tailor.win)). |
+| [dyz-plain-talk-decoder](https://github.com/duyunzhoudyz/dyz-plain-talk-decoder) (Plain-Talk Decoder / 人话解码器) | An information-filtering and substance-extraction assistant. Uses AI Agents to fetch, classify, fact-check, and strip filler or PR spin from articles, press releases, and videos, laying out the plain facts, subtext, and practical takeaways. |
+| [dyz-med-paper-skills](https://github.com/duyunzhoudyz/dyz-med-paper-skills) (Medical Paper Writing Skills) | Agent skills for Chinese clinicians and medical graduate students writing academic papers, with 32 skills covering PubMed literature search, statistical analysis, Chinese and English manuscript drafting, journal selection, submission, and peer-review rebuttal for Claude Code and Codex. |
+| [dyz-patent-copyright-skills](https://github.com/duyunzhoudyz/dyz-patent-copyright-skills) (Patent & Software Copyright Skills) | Agent skills and local utilities for patent, software copyright, and technical-standard workflows. Drafts and cross-checks only from user-provided materials to produce internal candidate drafts for professional review. |
 
 ---
 

@@ -1,4 +1,4 @@
-<!-- README_SYNC: source=working-tree; updated=2026-11-27 -->
+<!-- README_SYNC: source=working-tree; updated=2026-11-30 -->
 
 <div align="center">
 
@@ -38,8 +38,8 @@
 
 <table>
 <tr>
-<td width="180"><a href="https://www.16688.com.cn/shop/SUB4AI"><img src="docs/assets/sponsors/sub4ai.png" alt="Sub4AI" width="150"></a></td>
-<td><a href="https://www.16688.com.cn/shop/SUB4AI">Sub4AI</a>：主营 AI 订阅与数字权益（主流 AI 订阅直充、AI 成品号、工具与软件权益），支持自助选购，多数商品自动发货。团队与机构采购见 <a href="https://sub4ai.com">sub4ai.com</a>，支持对公结算与开票。</td>
+<td width="180"><a href="https://www.16688.store/shop/SUB4AI"><img src="docs/assets/sponsors/sub4ai.png" alt="Sub4AI" width="150"></a></td>
+<td><a href="https://www.16688.store/shop/SUB4AI">Sub4AI</a>：主营 AI 订阅与数字权益（主流 AI 订阅直充、AI 成品号、工具与软件权益），支持自助选购，多数商品自动发货。团队与机构采购见 <a href="https://sub4ai.com">sub4ai.com</a>，支持对公结算与开票。</td>
 </tr>
 <tr>
 <td width="180"><a href="https://1keyapi.com"><img src="docs/assets/sponsors/1keyapi.png" alt="1KeyAPI" width="150"></a></td>
@@ -619,9 +619,12 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 
 ## 作者的其他开源项目
 
-- [dyz-plain-talk-decoder](https://github.com/duyunzhoudyz/dyz-plain-talk-decoder)（人话解码器）：信息降噪与实质提炼助手。用 AI Agent 自动抓取、分类、祛魅与核查文章、通稿和视频，剥离废话与利益方滤镜，讲清事实、潜台词和建议。
-- [dyz-med-paper-skills](https://github.com/duyunzhoudyz/dyz-med-paper-skills)（医学论文写作 Skills）：面向中国医生与医学研究生的医学论文写作 Agent Skills，32 个技能覆盖 PubMed 文献检索、统计分析、中英写作、选刊投稿与审稿修回，适用于 Claude Code、Codex。
-- [dyz-patent-copyright-skills](https://github.com/duyunzhoudyz/dyz-patent-copyright-skills)（专利与软著 Skills）：专利、软件著作权与技术标准工作的 Agent Skills 与本地工具，只按给定材料起草和核对，产出为待专业审阅的内部候选。
+| 项目 | 简介 |
+|---|---|
+| [CV-Tailor](https://github.com/duyunzhoudyz/CV-Tailor)（简小匠） | 免注册、本地优先的 Web 简历工作台。围绕「全量母版 → 岗位定向版」设计，内置纯函数六维 ATS 体检与 JD 缺口分析，按需接入自有模型密钥（BYOK）防编造改写与双语翻译，支持导出可检索矢量 A4 PDF 与原生 `.docx`（官网 [cv-tailor.win](https://cv-tailor.win)）。 |
+| [dyz-plain-talk-decoder](https://github.com/duyunzhoudyz/dyz-plain-talk-decoder)（人话解码器） | 信息降噪与实质提炼助手。用 AI Agent 自动抓取、分类、祛魅与核查文章、通稿和视频，剥离废话与利益方滤镜，讲清事实、潜台词和建议。 |
+| [dyz-med-paper-skills](https://github.com/duyunzhoudyz/dyz-med-paper-skills)（医学论文写作 Skills） | 面向中国医生与医学研究生的医学论文写作 Agent Skills，32 个技能覆盖 PubMed 文献检索、统计分析、中英写作、选刊投稿与审稿修回，适用于 Claude Code、Codex。 |
+| [dyz-patent-copyright-skills](https://github.com/duyunzhoudyz/dyz-patent-copyright-skills)（专利与软著 Skills） | 专利、软件著作权与技术标准工作的 Agent Skills 与本地工具，只按给定材料起草和核对，产出为待专业审阅的内部候选。 |
 
 ---
 
