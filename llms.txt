@@ -39,6 +39,8 @@ One-click script (macOS/Linux): bash install.sh
 
 No-install (web chatbots and intranet models): copy prompt files from dist/prompts/
 
+Upgrading from an older version: pull the latest repository (or extract the new ZIP/offline archive) and re-run the same install command without --force. Changed skills are backed up to gongwen-backups/<timestamp>/ beside the skills directory, previously installed industry packs update automatically, and legacy .bak-* folders left by older --force runs are moved to gongwen-backups/legacy/. Web LLM users can copy the updated prompt files and replace the old ones.
+
 ## Key facts
 
 - 22 skills total: 17 core skills (Stable) + 5 industry packs (all Stable: grassroots, hospital, k12, university, soe)

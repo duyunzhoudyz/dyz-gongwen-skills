@@ -80,6 +80,18 @@ How to use it in three steps: install for your environment (or copy a prompt), s
 
 ## Quick start
 
+### Pick your workflow in 30 seconds
+
+You do not need to memorize all 22 skills. Match what you are working on right now:
+
+| What you need right now | Simplest route |
+|---|---|
+| A short meeting or administrative notice, approval reply, inter-agency letter, or sign-off memo (under 1,000 Chinese chars) | Describe the task directly: `gongwen-draft` runs the fast path in one step. For printing or chat sharing, use `gongwen-format` to build a single-file HTML page (zero dependencies; print, save as PDF, or copy directly in a browser) |
+| A longer work summary, speech, research report, experience write-up, or Party document | Describe the task directly: `gongwen-report`, `gongwen-speech`, or `gongwen-party` drafts and runs lint checks, adding polishing or review only when checks exceed thresholds (personal duty or self-examination drafts output an outline first when first-hand examples are missing) |
+| An existing AI-generated draft that needs cleanup before use | Ask to strip AI tone and check the draft: it runs `gongwen-direct` -> `gongwen-humanize` -> `gongwen-review` |
+| A formal red-header Word file for sign-off or archiving | Run `gongwen-review` before sign-off, then use `gongwen-format` to generate a GB/T 9704 `.docx` (reports missing fonts upfront without silent substitution) |
+| No local install, or an air-gapped intranet workstation | For web LLMs, copy a single-chat bundle from [dist/prompts-bundles/](dist/prompts-bundles/). On intranet PCs, extract the offline bundle and double-click `xinchuang/启动工具箱.bat` (or `xinchuang/启动工具箱.sh` on Linux) to use the browser toolbox |
+
 ### Get running in three steps
 
 1. Pick your setup: install via Option 1, 2, or 3 for coding agents; copy prompts via Option 4 for web chat LLMs; or use [Xinchuang and air-gapped intranets](#xinchuang-and-air-gapped-intranets-offline-use) on offline workstations.
@@ -100,7 +112,7 @@ Skills directory paths for Trae and CodeBuddy have not yet been fully verified. 
 
 ### Option 1: One-line install script (Windows, macOS, Linux)
 
-> Download tip for slow connections or machines without Git: open [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) and download `dyz-gongwen-skills-offline-1.3.0.zip` (available once v1.3.0 is published; until then click green `Code -> Download ZIP` at the top of this page or clone the repository), extract it, and run the final install command inside the extracted folder.
+> Download tip for slow connections or machines without Git: open [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) and download `dyz-gongwen-skills-offline-1.3.0.zip` (or click green `Code -> Download ZIP` at the top of this page), extract it, and run the final install command inside the extracted folder.
 
 Windows (type `powershell` in the folder address bar, press Enter, and paste):
 
@@ -180,11 +192,68 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital
 
 The install script accepts multiple packs (`--pack hospital --pack soe`) or `--pack all` for all five; web LLM users can copy the matching file from `dist/prompts/` or `dist/prompts-lite/` (such as `gongwen-hospital.md`).
 
+### Upgrading from an older version
+
+After getting the new repository or offline bundle, re-run your original install command as is. You do not need `--force`.
+
+When you re-run the installer, unchanged skills report "up to date", changed skills are backed up before updating, and any sector packs you installed earlier update automatically even if you do not name them again. Previous versions are backed up to `gongwen-backups/<timestamp>/` beside the skills directory (for example, if skills live in `~/.claude/skills`, backups go to `~/.claude/gongwen-backups/`) instead of staying inside the skills directory. Once you confirm the new version works as expected, you can delete that backup folder. At the end of the run, the installer prints a summary showing how many skills were newly installed, updated, or already up to date, along with the backup path.
+
+Follow the steps for how you originally set it up:
+
+**1. Installed with Git**
+
+1. Open your existing `dyz-gongwen-skills` folder (on Windows, type `powershell` in the folder address bar and press Enter; on macOS/Linux, open a terminal in that folder).
+2. Pull the latest changes and re-run the install command without `--force`:
+
+Windows (PowerShell):
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+macOS / Linux (terminal):
+
+```bash
+git pull
+bash install.sh
+```
+
+3. Check the summary and backup path printed when the command finishes.
+
+**2. Installed from a ZIP archive or offline bundle**
+
+1. Download the latest offline archive from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (or click green `Code -> Download ZIP` at the top of this page) and extract it to a new folder.
+2. Inside the extracted folder, re-run the same install command without `--force`:
+
+Windows (type `powershell` in the extracted folder address bar and press Enter):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+macOS / Linux (open a terminal in the extracted folder):
+
+```bash
+bash install.sh
+```
+
+3. Check the summary printed at the end to confirm the update.
+
+**3. Using copy-pasted prompts in a web LLM**
+
+1. Open the updated prompt file you use from `dist/prompts-bundles/`, `dist/prompts-lite/`, or `dist/prompts/` in the new repository or offline bundle and copy its full contents.
+2. Start a new chat in DeepSeek, Doubao, Kimi, or your intranet LLM and paste the new prompt; if you saved the old prompt in a project or custom-instructions box, replace the old text with the new version.
+
+**Note if you previously upgraded with `--force`**
+
+If you ran an installer from v1.3.0 or earlier with `--force`, your skills directory may still contain old folders with `.bak-` in their names, which can cause old and new versions to load at the same time. Re-run the new installer once without `--force`; it automatically moves those `.bak-` folders into `gongwen-backups/legacy/` beside the skills directory.
+
 ### Xinchuang and air-gapped intranets (offline use)
 
 Adaptation status, stated plainly: offline and zero-dependency adaptation plus local self-testing are complete; real-hardware acceptance testing on Kylin OS and UnionTech UOS has not yet been completed.
 
-Built for domestic Chinese OS environments (*Xinchuang* / 信创), government intranets, and office PCs where autonomous coding agents are disallowed: every operation is triggered manually by the user, with no background daemon and no outbound network traffic. Download `dyz-gongwen-skills-offline-1.3.0.zip` from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (available once v1.3.0 is published; until then use `Code -> Download ZIP`, `git clone`, or an internal IT shared drive), extract it, and run the command for your scenario.
+Built for domestic Chinese OS environments (*Xinchuang* / 信创), government intranets, and office PCs where autonomous coding agents are disallowed: every operation is triggered manually by the user, with no background daemon and no outbound network traffic. Download `dyz-gongwen-skills-offline-1.3.0.zip` from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (or obtain it from your internal IT shared drive), extract it, and run the command for your scenario.
 
 #### Office staff: launch the zero-network local toolbox
 

@@ -80,6 +80,18 @@ dyz-gongwen-skills 是一套公文写作 Skill，共 22 个（17 个核心 + 5 �
 
 ## 快速开始
 
+### 30 秒按轻重选用法
+
+不用先记 22 个 skill 的名字，按手头材料对号入座：
+
+| 手头要办的事 | 最省事的用法 |
+|---|---|
+| 写一份简单会议通知、事务通知、批复、复函或签报（1000 字内） | 直接说需求，`gongwen-draft` 走快路径一步成稿；要打印或发群，可用 `gongwen-format` 生成单文件 HTML（零依赖，浏览器直接打印、存 PDF 或复制） |
+| 写总结、讲话、调研、经验、党建等长文 | 直接说需求，`gongwen-report` / `gongwen-speech` / `gongwen-party` 成稿并跑机检，超标再加润色或核稿（缺本人事例的述职、对照检查先给提纲） |
+| 手里已有 AI 初稿，要改得能发 | 发给它说明“去 AI 味、把把关”，依次过 `gongwen-direct` → `gongwen-humanize` → `gongwen-review` |
+| 正式红头送签或归档 Word | 送签前先用 `gongwen-review` 核一遍，再用 `gongwen-format` 生成 GB/T 9704 国标 `.docx`（缺字体如实告知，不静默替换） |
+| 不想装工具，或在单位内网电脑上用 | 网页大模型直接复制 [dist/prompts-bundles/](dist/prompts-bundles/) 里的单对话合集；内网电脑解压离线包后，双击 `xinchuang/启动工具箱.bat`（Linux 双击 `xinchuang/启动工具箱.sh`）在浏览器里用 |
+
 ### 三步用起来
 
 1. 选你的环境：Agent 工具用方式一/二/三安装；网页大模型用方式四复制提示词；内网电脑看[信创与政务内网](#信创与政务内网离线使用)。
@@ -100,7 +112,7 @@ Trae、CodeBuddy 的 skills 目录路径尚未完全核实，一键脚本提供�
 
 ### 方式一：一键安装脚本（Windows、macOS、Linux）
 
-> 国内下载提示：有 Git 的直接复制下方整段命令；没装 Git 或克隆较慢的，打开 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.0.zip`（v1.3.0 发布后才可下载；发布前请点本页上方绿色 Code → Download ZIP 或克隆仓库），解压后在文件夹里执行安装命令。
+> 国内下载提示：有 Git 的直接复制下方整段命令；没装 Git 或克隆较慢的，打开 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.0.zip`（或点本页上方绿色 Code → Download ZIP），解压后在文件夹里执行安装命令。
 
 Windows（在解压后的文件夹地址栏输入 `powershell` 回车，整段粘贴）：
 
@@ -180,11 +192,68 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital
 
 一键脚本支持多选（`--pack hospital --pack soe`），装全部用 `--pack all`；网页版直接复制 `dist/prompts/` 或 `dist/prompts-lite/` 中对应行业包文件（如 `gongwen-hospital.md`）。
 
+### 从旧版升级
+
+拿到新版仓库或离线包后，把当初的安装命令原样再跑一遍就行，不用加 `--force`。
+
+重跑安装器时，内容没变的 skill 会显示“已是最新”，有变化的会先备份再更新；以前装过的行业包即使这次命令里没再点名，也会一起更新。旧版本会自动备份到 skills 目录旁边的 `gongwen-backups/<时间戳>/`（比如 skills 在 `~/.claude/skills`，备份就在 `~/.claude/gongwen-backups/`），不再留在 skills 目录里。确认新版用着没问题后，可以自己删掉备份文件夹。运行结束会打印一段汇总，写明新装、已更新、已是最新各多少个，以及备份放在哪。
+
+按当初的安装方式选一种照做：
+
+**1. 用 Git 装的**
+
+1. 打开之前克隆出来的 `dyz-gongwen-skills` 文件夹（Windows 在文件夹地址栏输入 `powershell` 回车；macOS / Linux 在该文件夹打开终端）。
+2. 拉取最新代码，然后原样重跑安装命令（不用加 `--force`）：
+
+Windows（PowerShell）：
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+macOS / Linux（终端）：
+
+```bash
+git pull
+bash install.sh
+```
+
+3. 等命令跑完，核对结尾打印的汇总和备份路径即可。
+
+**2. 下载 ZIP 或离线包装的**
+
+1. 到 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载新版离线包（或点本页上方绿色 Code → Download ZIP），解压到一个新文件夹。
+2. 在解压后的文件夹里，把当初的安装命令原样再跑一遍（不用加 `--force`）：
+
+Windows（在解压后的文件夹地址栏输入 `powershell` 回车）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+macOS / Linux（在解压目录打开终端）：
+
+```bash
+bash install.sh
+```
+
+3. 跑完查看结尾汇总，确认已更新即可。
+
+**3. 把提示词粘进网页版用的**
+
+1. 在新版仓库或新版离线包的 `dist/prompts-bundles/`、`dist/prompts-lite/` 或 `dist/prompts/` 里，打开你要用的提示词文件，全选复制。
+2. 在 DeepSeek、豆包、Kimi 或单位内网大模型里新开对话贴进去；如果平时放在“项目 / 预设指令”里，把旧的那份删掉，换成新版。
+
+**以前用 `--force` 升级过的请注意**
+
+如果你之前用 v1.3.0 或更早的安装器加 `--force` 升级过，skills 目录里会留有名字带 `.bak-` 的旧文件夹，可能让旧版和新版同时生效。用新版安装器原样重跑一次，它会自动把这些旧文件夹移到 `gongwen-backups/legacy/`，不用自己去目录里翻找。
+
 ### 信创与政务内网（离线使用）
 
 适配状态如实说明：已完成离线/零依赖适配与本机自测；银河麒麟、统信 UOS 真机验收尚未完成。
 
-面向国产系统、政务内网或禁用自主智能体的办公电脑：全部由使用者手动触发，无后台常驻、无外联调用。先从 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.0.zip`（v1.3.0 发布后可用；发布前请改用本页上方 Code → Download ZIP 或克隆仓库，或由信息中心上传至内网共享盘），解压后按场景复制下方指令。
+面向国产系统、政务内网或禁用自主智能体的办公电脑：全部由使用者手动触发，无后台常驻、无外联调用。先从 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.0.zip`（也可由信息中心上传至内网共享盘），解压后按场景复制下方指令。
 
 #### 办公人员：一键启动本机零联网工具箱
 
