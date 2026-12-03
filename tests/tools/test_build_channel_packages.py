@@ -266,21 +266,29 @@ class ChannelPackagesTest(unittest.TestCase):
 
     def test_format_platform_description_and_receipt(self):
         name = "gongwen-format"
-        self.skill.rename(self.skill.with_name(name))
+        self.skill = self.skill.rename(self.skill.with_name(name))
         self.record("packages.json", [{"name": name, "display_name": "样例", "description": "排成 Word。仅改格式。"}])
-        self.record(name + ".submission.json", {"name": name, "version": "1.0.0", "summary": "排成 Word。 样例署名。"})
-        code, log = self.invoke("--channel", "redskill")
-        self.assertEqual(code, 0, log)
+        self.record(name + ".submission.json", {"name": name, "version": "1.0.0",
+                    "description": "旧简介。", "summary": "排成 Word。 样例署名。"})
         out = self.output / "redskill"
-        description = json.loads((out / "packages.json").read_bytes())[0]["description"]
-        receipt = json.loads((out / (name + ".submission.json")).read_bytes())
-        for text in (description, receipt["summary"]):
-            self.assertIn("单文件 HTML", text)
-            self.assertIn("打印、存 PDF 或一键复制", text)
-            self.assertEqual(build.add_format_html_description(text), text)
-        self.assertTrue(description.endswith("仅改格式。"))
-        self.assertTrue(receipt["summary"].endswith(" 样例署名。"))
-        self.assertEqual(receipt["version"], "1.0.0")
+        html = ("日常通知可生成单文件 HTML，不用装 python-docx 等额外依赖，浏览器里就能打印、存 PDF 或一键复制；"
+                "没装国标字体时按系统字体显示，正式送签仍用 Word 版。")
+        for addition in ("", html):
+            with self.subTest(has_html=bool(addition)):
+                if addition:
+                    self.put("scripts/build_html.py", "# 合成夹具\n")
+                code, log = self.invoke("--channel", "redskill")
+                self.assertEqual(code, 0, log)
+                description = json.loads((out / "packages.json").read_bytes())[0]["description"]
+                receipt = json.loads((out / (name + ".submission.json")).read_bytes())
+                self.assertEqual(description, "排成 Word。" + addition + "仅改格式。")
+                self.assertEqual(receipt["description"], "旧简介。" + addition)
+                self.assertEqual(receipt["summary"], "排成 Word。" + addition + " 样例署名。")
+                self.assertEqual(receipt["version"], "1.0.0")
+        self.assertEqual(build.add_format_html_description(description), description)
+        previous = "日常通知可生成单文件 HTML，无需安装字体或额外依赖，浏览器里就能打印、存 PDF 或一键复制。"
+        self.assertEqual(build.add_format_html_description("排成 Word。" + previous + "仅改格式。"),
+                         "排成 Word。" + html + "仅改格式。")
 
     def test_second_channel_guard_failure_leaves_output_untouched(self):
         archive = self.output / "publish" / "old.zip"

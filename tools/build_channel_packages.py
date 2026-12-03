@@ -723,7 +723,10 @@ def red_context(records):
 
 def add_format_html_description(description):
     # 在 Word 排版说明后补充 HTML 轻排版，保留投稿卡的用途、转交说明与署名。
-    html = "日常通知可生成单文件 HTML，无需安装字体或额外依赖，浏览器里就能打印、存 PDF 或一键复制。"
+    html = ("日常通知可生成单文件 HTML，不用装 python-docx 等额外依赖，浏览器里就能打印、存 PDF 或一键复制；"
+            "没装国标字体时按系统字体显示，正式送签仍用 Word 版。")
+    previous = "日常通知可生成单文件 HTML，无需安装字体或额外依赖，浏览器里就能打印、存 PDF 或一键复制。"
+    description = description.replace(previous, html)
     if html in description:
         return description
     intro, _, rest = description.partition("。")
@@ -739,7 +742,7 @@ def red_receipt(pkg, raw, ctx, files):
     digest = hashlib.sha256(raw).hexdigest()
     receipt["sha256"] = digest
     entry = dict(ctx["cards"][pkg.name])
-    if pkg.name == "gongwen-format":
+    if pkg.name == "gongwen-format" and "scripts/build_html.py" in pkg.files:
         entry["description"] = add_format_html_description(entry["description"])
         for field in ("summary", "description"):
             if field in receipt:
