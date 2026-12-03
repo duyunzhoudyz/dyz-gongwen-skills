@@ -196,7 +196,7 @@ The install script accepts multiple packs (`--pack hospital --pack soe`) or `--p
 
 After getting the new repository or offline bundle, re-run your original install command as is. You do not need `--force`.
 
-When you re-run the installer, unchanged skills report "up to date", changed skills are backed up before updating, and any sector packs you installed earlier update automatically even if you do not name them again. Previous versions are backed up to `gongwen-backups/<timestamp>/` beside the skills directory (for example, if skills live in `~/.claude/skills`, backups go to `~/.claude/gongwen-backups/`) instead of staying inside the skills directory. Once you confirm the new version works as expected, you can delete that backup folder. At the end of the run, the installer prints a summary showing how many skills were newly installed, updated, or already up to date, along with the backup path.
+When you re-run the installer, unchanged skills report "up to date" (`已是最新`), changed skills are backed up before updating, and previously installed sector packs update even when you do not name them again, counted under "also updated" (`顺带更新`) so old and new versions are not mixed. Previous versions are backed up to `gongwen-backups/<timestamp>/` beside the skills directory (for example, if skills live in `~/.claude/skills`, backups go to `~/.claude/gongwen-backups/`) instead of staying inside the skills directory. Once you confirm the new version works as expected, you can delete that backup folder. At the end of the run, the installer prints a five-count summary covering newly installed (`新装`), updated (`已更新`), up to date (`已是最新`), also updated (`顺带更新`), and legacy backups moved (`移走旧备份`); it prints the backup path only when a backup was created or a legacy backup was moved, and otherwise prints "no backups created in this run" (`本次没有产生备份。`).
 
 Follow the steps for how you originally set it up:
 
@@ -219,7 +219,7 @@ git pull
 bash install.sh
 ```
 
-3. Check the summary and backup path printed when the command finishes.
+3. Check the summary printed when the command finishes: if anything was updated or legacy backups were moved, the backup path appears underneath; otherwise it reports that no backups were created.
 
 **2. Installed from a ZIP archive or offline bundle**
 
@@ -238,7 +238,7 @@ macOS / Linux (open a terminal in the extracted folder):
 bash install.sh
 ```
 
-3. Check the summary printed at the end to confirm the update.
+3. Check the summary printed at the end: changed skills appear under updated (`已更新`) or also updated (`顺带更新`), while unchanged ones report up to date (`已是最新`).
 
 **3. Using copy-pasted prompts in a web LLM**
 
@@ -248,6 +248,10 @@ bash install.sh
 **Note if you previously upgraded with `--force`**
 
 If you ran an installer from v1.3.0 or earlier with `--force`, your skills directory may still contain old folders with `.bak-` in their names, which can cause old and new versions to load at the same time. Re-run the new installer once without `--force`; it automatically moves those `.bak-` folders into `gongwen-backups/legacy/` beside the skills directory.
+
+**Note if you placed your own files inside an installed skill folder**
+
+If you added your own templates, notes, or other files inside an installed skill folder, upgrading moves them into the backup folder along with the old version instead of carrying them into the new version. The installer prints how many files exist only in the old folder (including files you added), lists their names (the first 5 when there are more than 5), and gives the exact backup path so you can copy back anything you still need.
 
 ### Xinchuang and air-gapped intranets (offline use)
 
