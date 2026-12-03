@@ -15,7 +15,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/duyunzhoudyz/dyz-gongwen-skills?style=flat&logo=github&label=Stars)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/stargazers)
 [![CI](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml)
 [![License: PolyForm NC](https://img.shields.io/badge/License-PolyForm%20NC%201.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.0-orange)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.1-orange)](CHANGELOG.md)
 [![Skills](https://img.shields.io/badge/skills-22-brightgreen)](#技能地图)
 [![Platforms](https://img.shields.io/badge/platforms-7%20Agent%20tools%20%7C%20web%20LLM%20%7C%20intranet-lightgrey)](#快速开始)
 
@@ -112,7 +112,7 @@ Trae、CodeBuddy 的 skills 目录路径尚未完全核实，一键脚本提供�
 
 ### 方式一：一键安装脚本（Windows、macOS、Linux）
 
-> 国内下载提示：有 Git 的直接复制下方整段命令；没装 Git 或克隆较慢的，打开 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.0.zip`（或点本页上方绿色 Code → Download ZIP），解压后在文件夹里执行安装命令。
+> 国内下载提示：有 Git 的直接复制下方整段命令；没装 Git 或克隆较慢的，打开 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.1.zip`（或点本页上方绿色 Code → Download ZIP），解压后在文件夹里执行安装命令。
 
 Windows（在解压后的文件夹地址栏输入 `powershell` 回车，整段粘贴）：
 
@@ -257,7 +257,7 @@ bash install.sh
 
 适配状态如实说明：已完成离线/零依赖适配与本机自测；银河麒麟、统信 UOS 真机验收尚未完成。
 
-面向国产系统、政务内网或禁用自主智能体的办公电脑：全部由使用者手动触发，无后台常驻、无外联调用。先从 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.0.zip`（也可由信息中心上传至内网共享盘），解压后按场景复制下方指令。
+面向国产系统、政务内网或禁用自主智能体的办公电脑：全部由使用者手动触发，无后台常驻、无外联调用。先从 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.3.1.zip`（也可由信息中心上传至内网共享盘），解压后按场景复制下方指令。
 
 #### 办公人员：一键启动本机零联网工具箱
 
@@ -589,7 +589,7 @@ dyz-gongwen-skills/
 
 **1. 这个项目是什么，收费吗？**
 
-dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文写作 Skills 集合，v1.3.0 包含 22 个 skill 与信创零联网工具箱。按 PolyForm Noncommercial 1.0.0 许可证源码公开（source-available，不是 OSI 意义上的开源），个人及非商业用途免费；商业用途请联系作者。
+dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文写作 Skills 集合，v1.3.1 包含 22 个 skill 与信创零联网工具箱。按 PolyForm Noncommercial 1.0.0 许可证源码公开（source-available，不是 OSI 意义上的开源），个人及非商业用途免费；商业用途请联系作者。
 
 **2. 没有 Claude，能用吗？**
 
@@ -617,7 +617,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 
 ## 版本与路线图
 
-当前版本 v1.3.0（2026-11-27 发布）；上一版 v1.2.0（2026-11-22）。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 v1.3.1（待发布）；上一版 v1.3.0（2026-11-27）。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 <details>
 <summary>v1.3.0 更新内容</summary>
@@ -648,6 +648,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 - [x] v1.1.0：五个行业包均升为 Stable；仓库与套件更名为 dyz-gongwen-skills
 - [x] v1.2.0（2026-11-22）：信创与政务内网离线套件、轻快件快路径与 HTML 轻排版、笔力引擎与 300 篇语料文风校准、五行业包机检升级（详见上方展开项）
 - [x] v1.3.0（2026-11-27）：涉密闸门三方同源加固、医院/国企/中小学共用实名识别与规则扩充、59 篇整文回归语料、提示词省略标记（详见上方展开项）
+- [x] v1.3.1（待发布）：修复安装器升级与备份，恢复公文起草网页版提示词，统一技能包版本并新增三渠道打包脚本
 
 **后续计划**
 

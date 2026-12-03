@@ -15,7 +15,7 @@ If this project solves a real problem for you, leave a [Star](https://github.com
 [![GitHub stars](https://img.shields.io/github/stars/duyunzhoudyz/dyz-gongwen-skills?style=flat&logo=github&label=Stars)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/stargazers)
 [![CI](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml)
 [![License: PolyForm NC](https://img.shields.io/badge/License-PolyForm%20NC%201.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.0-orange)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.1-orange)](CHANGELOG.md)
 [![Skills](https://img.shields.io/badge/skills-22-brightgreen)](#skill-map)
 [![Platforms](https://img.shields.io/badge/platforms-7%20Agent%20tools%20%7C%20web%20LLM%20%7C%20intranet-lightgrey)](#quick-start)
 
@@ -112,7 +112,7 @@ Skills directory paths for Trae and CodeBuddy have not yet been fully verified. 
 
 ### Option 1: One-line install script (Windows, macOS, Linux)
 
-> Download tip for slow connections or machines without Git: open [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) and download `dyz-gongwen-skills-offline-1.3.0.zip` (or click green `Code -> Download ZIP` at the top of this page), extract it, and run the final install command inside the extracted folder.
+> Download tip for slow connections or machines without Git: open [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) and download `dyz-gongwen-skills-offline-1.3.1.zip` (or click green `Code -> Download ZIP` at the top of this page), extract it, and run the final install command inside the extracted folder.
 
 Windows (type `powershell` in the folder address bar, press Enter, and paste):
 
@@ -257,7 +257,7 @@ If you added your own templates, notes, or other files inside an installed skill
 
 Adaptation status, stated plainly: offline and zero-dependency adaptation plus local self-testing are complete; real-hardware acceptance testing on Kylin OS and UnionTech UOS has not yet been completed.
 
-Built for domestic Chinese OS environments (*Xinchuang* / 信创), government intranets, and office PCs where autonomous coding agents are disallowed: every operation is triggered manually by the user, with no background daemon and no outbound network traffic. Download `dyz-gongwen-skills-offline-1.3.0.zip` from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (or obtain it from your internal IT shared drive), extract it, and run the command for your scenario.
+Built for domestic Chinese OS environments (*Xinchuang* / 信创), government intranets, and office PCs where autonomous coding agents are disallowed: every operation is triggered manually by the user, with no background daemon and no outbound network traffic. Download `dyz-gongwen-skills-offline-1.3.1.zip` from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (or obtain it from your internal IT shared drive), extract it, and run the command for your scenario.
 
 #### Office staff: launch the zero-network local toolbox
 
@@ -589,7 +589,7 @@ No literary polish or coding background is required, as long as you draft Chines
 
 **1. What is this project, and does it cost money?**
 
-dyz-gongwen-skills is a suite of Chinese official-document writing skills for staff writers in government agencies, public institutions, and SOEs; v1.3.0 ships 22 skills plus the Xinchuang zero-network local toolbox (all prompts and generated documents are in Chinese). The repository is source-available under the PolyForm Noncommercial License 1.0.0 (source available, not OSI-approved open source): free for personal and non-commercial use, while commercial use requires prior authorization from the author.
+dyz-gongwen-skills is a suite of Chinese official-document writing skills for staff writers in government agencies, public institutions, and SOEs; v1.3.1 ships 22 skills plus the Xinchuang zero-network local toolbox (all prompts and generated documents are in Chinese). The repository is source-available under the PolyForm Noncommercial License 1.0.0 (source available, not OSI-approved open source): free for personal and non-commercial use, while commercial use requires prior authorization from the author.
 
 **2. Can I use it without Claude?**
 
@@ -617,7 +617,7 @@ Further notes are in [使用须知](使用须知.md) (in Chinese).
 
 ## Releases and roadmap
 
-Current version: `v1.3.0` (released 2026-11-27). Previous release: `v1.2.0` (2026-11-22). Full release history: [CHANGELOG.md](CHANGELOG.md).
+Current version: `v1.3.1` (unreleased). Previous release: `v1.3.0` (2026-11-27). Full release history: [CHANGELOG.md](CHANGELOG.md).
 
 <details>
 <summary>v1.3.0 changes</summary>
@@ -648,6 +648,7 @@ Current version: `v1.3.0` (released 2026-11-27). Previous release: `v1.2.0` (202
 - [x] v1.1.0: all five sector packs promoted to `Stable`; repository and suite renamed to `dyz-gongwen-skills`
 - [x] v1.2.0 (2026-11-22): Xinchuang air-gapped intranet suite, lightweight fast path & single-file HTML layout, prose engine & 300-doc corpus calibration, sector-pack checker upgrades (see expandable details above)
 - [x] v1.3.0 (2026-11-27): three-way classified-gate hardening, shared personal-name detector and expanded rules across hospital/SOE/K-12, 59-doc whole-text regression corpus, prompt omission markers (see expandable details above)
+- [x] v1.3.1 (unreleased): fixed installer upgrades and backups, restored the statutory drafting web prompt, aligned skill package versions, and added a build script for all three distribution channels
 
 **Planned**
 

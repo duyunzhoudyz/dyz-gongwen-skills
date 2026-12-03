@@ -119,6 +119,14 @@
    改了 skill 内容的，先运行不带 `--check` 的 `build_prompts.py` 重新生成 `dist/prompts/`，再运行带 `--check` 的确认一致。提示词版超过 29000 字符的硬上限时，`build_prompts.py --check` 会失败，需要精简内容。
 3. PR 说明中写清楚：改了什么、依据是什么、影响哪些 skill。借鉴了外部项目的，写明来源；没有借鉴的，注明“无借鉴”。
 
+## 渠道包怎么重打
+
+在仓库根目录运行 `python tools/build_channel_packages.py`，三个渠道的产物会写到 `dist/` 下。
+RedSkill 素材由维护者提供，默认放在 `dist/_渠道包旧版-20261114/redskill/`。备份含历史投稿和审核记录，单独保管，不入库。
+素材放在别处时，可用 `--materials-dir "备份目录"` 或环境变量 `GONGWEN_CHANNEL_MATERIALS_DIR` 指定含 `redskill/` 的父目录。
+没有素材时，可用 `--channel publish` 或 `--channel workbuddy` 单独打包。
+用同一条命令加 `--check` 只读核对 ZIP、解包文件和清单，有差异会列出文件并返回非零退出码。
+
 ## 行为准则
 
 就事论事，尊重不同单位、不同岗位的写作习惯。规则有争议时，以文件原文为准；原文没有规定的，以多数一线从业者的做法为准。
