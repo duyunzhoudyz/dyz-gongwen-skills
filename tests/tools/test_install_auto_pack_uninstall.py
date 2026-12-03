@@ -242,6 +242,79 @@ class PackTest(InstallTestBase):
         ])
         self.assertIn("gongwen-k12", out)  # 缺失的行业包给出提醒
 
+    def test_upgrade_installed_packs_and_move_only_our_legacy_backups(self):
+        args = ("--target", "claude")
+        self.assertEqual(self.run_install(*args, "--pack", "hospital,soe")[0], 0)
+        base = self.home / ".claude/skills"
+        backups = base.parent / "gongwen-backups"
+        # 同时覆盖新装、更新、已是最新、顺带更新、清理旧备份五种情况。
+        self.add_skills("gongwen-profile")
+        write_text(base / "gongwen/用户稿.txt", "带到备份")
+        write_text(base / "gongwen-hospital/README.md", "旧行业版")
+        foreign = {"my-skill": "my-skill", "gongwen-university": "someone-else"}
+        for dirname, name in foreign.items():
+            for suffix in ("", ".bak-20250101-010101"):
+                write_text(base / (dirname + suffix) / "SKILL.md", skill_md(name))
+        old_names = ("gongwen.bak-20250101-010101", "gongwen.bak-20250101-010101-1")
+        for name in old_names:
+            write_text(base / name / "SKILL.md", skill_md("gongwen"))
+            write_text(base / name / "用户稿.txt", name)
+        # 已归档的同名旧备份也必须保留。
+        write_text(backups / "legacy" / old_names[0] / "用户稿.txt", "更早的备份")
+
+        def snapshot():
+            return {p.relative_to(self.home): p.read_bytes() if p.is_file() else None
+                    for p in self.home.rglob("*")}
+
+        before = snapshot()
+        summary = "新装 1、已更新 1、已是最新 2、顺带更新 1、移走旧备份 2"
+        code, out = self.run_install(*args, "--dry-run")
+        self.assertEqual(code, 0, out)
+        self.assertIn(summary, out)
+        self.assertEqual(snapshot(), before)
+        code, out = self.run_install(*args)
+        self.assertEqual(code, 0, out)
+        self.assertIn(summary, out)
+        self.assertIn("顺带更新的 skill：gongwen-hospital", out)
+        after_install = snapshot()
+        for path, content in before.items():
+            if any(part.split(".bak-")[0] in foreign for part in path.parts):
+                self.assertEqual(after_install[path], content)
+        for name in old_names:
+            self.assertFalse((base / name).exists())
+        self.assertCountEqual([p.read_text(encoding="utf-8") for p in
+                               (backups / "legacy").glob("*/用户稿.txt")], [*old_names, "更早的备份"])
+        run = backups / "20261016-120000"
+        self.assertEqual(sorted(p.name for p in run.iterdir()), ["gongwen", "gongwen-hospital"])
+        self.assertEqual((run / "gongwen/用户稿.txt").read_text(encoding="utf-8"), "带到备份")
+        self.assertEqual((run / "gongwen-hospital/README.md").read_text(encoding="utf-8"), "旧行业版")
+        self.assertEqual((base / "gongwen-hospital/README.md").read_bytes(),
+                         (self.root / "skills/gongwen-hospital/README.md").read_bytes())
+        self.assertFalse((base / "gongwen/用户稿.txt").exists())
+
+        code, out = self.run_install(*args, "--uninstall", "--yes")
+        self.assertEqual(code, 0, out)
+        for p in backups.glob("*/*"):
+            self.assertIn(str(p), out)
+        after = snapshot()
+        self.assertEqual({p: v for p, v in after_install.items() if "gongwen-backups" in p.parts},
+                         {p: v for p, v in after.items() if "gongwen-backups" in p.parts})
+
+    def test_foreign_selected_directory_causes_failure_and_is_preserved(self):
+        self.add_skills("unlisted")
+        base = self.home / ".qwen/skills"
+        for dirname, name in (("gongwen", "someone-else"), ("unlisted", "unlisted")):
+            for suffix in ("", ".bak-20250101-010101"):
+                path = base / (dirname + suffix) / "SKILL.md"
+                write_text(path, skill_md(name) + "私人内容")
+        code, out = self.run_install("--target", "qwen", "--skills", "gongwen,unlisted", "--force")
+        self.assertEqual(code, 1, out)
+        self.assertIn("保留", out)
+        self.assertEqual(len(list(base.iterdir())), 4)
+        self.assertTrue(all(p.read_text(encoding="utf-8").endswith("私人内容")
+                            for p in base.glob("*/SKILL.md")))
+        self.assertFalse((base.parent / "gongwen-backups").exists())
+
     def test_unknown_pack(self):
         code, out = self.run_install("--target", "claude", "--pack", "bank")
         self.assertEqual(code, 2, out)
@@ -337,6 +410,14 @@ class UninstallTest(InstallTestBase):
         self.assertEqual(code, 0, out)
         self.assertEqual(self.installed(".claude/skills"), [])
         self.assertIn("卸载完成", out)
+
+    def test_uninstall_lists_old_backup_without_metadata(self):
+        backup = self.base / "gongwen.bak-20250101-000000"
+        write_text(backup / "旧稿.txt", "旧安装器备份的同名目录")
+        code, out = self.run_install("--target", "claude", "--uninstall", "--yes")
+        self.assertEqual(code, 0, out)
+        self.assertIn(str(backup), out)
+        self.assertTrue((backup / "旧稿.txt").is_file())
 
     def test_pack_only(self):
         code, out = self.run_install("--target", "claude", "--uninstall", "--pack", "hospital", "--yes")
