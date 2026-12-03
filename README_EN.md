@@ -617,7 +617,7 @@ Further notes are in [使用须知](使用须知.md) (in Chinese).
 
 ## Releases and roadmap
 
-Current version: `v1.3.1` (unreleased). Previous release: `v1.3.0` (2026-11-27). Full release history: [CHANGELOG.md](CHANGELOG.md).
+Current version: `v1.3.1` (2026-12-03). Previous release: `v1.3.0` (2026-11-27). Full release history: [CHANGELOG.md](CHANGELOG.md).
 
 <details>
 <summary>v1.3.0 changes</summary>
@@ -648,7 +648,7 @@ Current version: `v1.3.1` (unreleased). Previous release: `v1.3.0` (2026-11-27).
 - [x] v1.1.0: all five sector packs promoted to `Stable`; repository and suite renamed to `dyz-gongwen-skills`
 - [x] v1.2.0 (2026-11-22): Xinchuang air-gapped intranet suite, lightweight fast path & single-file HTML layout, prose engine & 300-doc corpus calibration, sector-pack checker upgrades (see expandable details above)
 - [x] v1.3.0 (2026-11-27): three-way classified-gate hardening, shared personal-name detector and expanded rules across hospital/SOE/K-12, 59-doc whole-text regression corpus, prompt omission markers (see expandable details above)
-- [x] v1.3.1 (unreleased): fixed installer upgrades and backups, restored the statutory drafting web prompt, aligned skill package versions, and added a build script for all three distribution channels
+- [x] v1.3.1 (2026-12-03): fixed installer upgrades and backups, restored the statutory drafting web prompt, aligned skill package versions, and added a build script for all three distribution channels
 
 **Planned**
 
