@@ -95,8 +95,8 @@
 
 仓库里有三种“版本”，含义不同，不要混用：
 
-- **套件版本**：`.claude-plugin/marketplace.json`（当前 1.3.0），代表整个套件的发布版本，与 README、CHANGELOG、`site/index.html` 的版本口径保持一致；每次对外发版时递增。
-- **单个 skill / 行业包版本**：`skills/*/manifest.json` 的 `version`，只在该 skill 的内容、规则或脚本行为有实质变化时递增，不必跟套件同步。
+- **套件版本**：`.claude-plugin/marketplace.json`（当前 1.3.1），代表整个套件的发布版本，与 README、CHANGELOG、`site/index.html` 的版本口径保持一致；每次对外发版时递增。
+- **单个 skill / 行业包版本**：`skills/*/manifest.json` 的 `version`，从 v1.3.1 起与套件发行版本保持一致，发版时一起更新，便于用户和维护者凭版本号判断装的是哪一版。
 - **脚本内 `VERSION` 常量**：如 `gongwen_lint.py` 的 `VERSION`，是该脚本输出格式或规则集的自身版本，只在脚本接口或输出结构变化时递增，与前两者无关。
 
 另外，个别文档里的“版本 1.2.0 以上”指的是 `python-docx` 等第三方库版本，不是套件版本。
