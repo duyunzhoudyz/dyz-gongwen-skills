@@ -276,6 +276,7 @@ class PackTest(InstallTestBase):
         self.assertEqual(code, 0, out)
         self.assertIn(summary, out)
         self.assertIn("顺带更新的 skill：gongwen-hospital", out)
+        self.assertIn("之前装过的本项目 skill 一并升级，避免新旧版本混用", out)
         after_install = snapshot()
         for path, content in before.items():
             if any(part.split(".bak-")[0] in foreign for part in path.parts):

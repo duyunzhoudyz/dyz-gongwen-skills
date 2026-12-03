@@ -38,11 +38,15 @@ def wrapper(shell, source, project, *extra):
 
 def main():
     bash = Path(shutil.which("git.exe")).resolve().parents[1] / "bin/bash.exe"
-    expected = manifest(ROOT / "skills")
     names = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir() and (p / "SKILL.md").is_file())
     assert len(names) == 22
     with tempfile.TemporaryDirectory(prefix="公文 升级-") as tmp:
         work = Path(tmp)
+        # 本地运行过脚本的源码树可能已有缓存。只在构造预期安装清单时排除它们，备份仍逐文件核对。
+        clean_source = work / "安装源"
+        shutil.copytree(ROOT / "skills", clean_source, ignore=shutil.ignore_patterns(
+            "__pycache__", "*.pyc", "*.pyo", ".DS_Store", "Thumbs.db", ".gongwen", "公文"))
+        expected = manifest(clean_source)
         for tag in TAGS:
             archive = work / (tag + ".zip")
             subprocess.run(["git", "archive", "--format=zip", "-o", str(archive), tag, "--",
@@ -73,6 +77,24 @@ def main():
                     assert not backups.exists(), (tag, shell, "内容相同时生成了备份")
                 print(f"{tag} {Path(shell).stem}：{len(names)} 个目录，0 个 .bak-，"
                       f"{len(expected)} 个文件 SHA-256 一致，备份 {len(changed)} 个包", flush=True)
+        source = work / "v1.3.0"
+        project = work / "真实旧备份"
+        project.mkdir()
+        active = project / ".claude/skills"
+        wrapper("pwsh.exe", source, project, "--pack", "all")
+        for run in (1, 2):
+            (active / "gongwen/旧版手稿.txt").write_text(f"第 {run} 次升级前的草稿", encoding="utf-8")
+            wrapper("pwsh.exe", source, project, "--pack", "all", "--force")
+        old_backups = {p.name: manifest(p) for p in active.glob("*.bak-*")}
+        assert len(old_backups) == 2 * len(names)
+        output = wrapper("pwsh.exe", ROOT, project)
+        print("v1.3.0 两次强制重装后的迁移", flush=True)
+        print(output[output.index("汇总："):].strip(), flush=True)
+        legacy = active.parent / "gongwen-backups/legacy"
+        assert {p.name: manifest(p) for p in legacy.iterdir()} == old_backups
+        assert sorted(p.name for p in active.iterdir()) == names and manifest(active) == expected
+        assert f"移走旧备份 {len(old_backups)}" in output
+        print(f"{len(old_backups)} 份旧备份 SHA-256 全部一致，skills 下 {len(names)} 个目录、0 个 .bak-", flush=True)
         print("skills 目录：" + "、".join(names))
 
 

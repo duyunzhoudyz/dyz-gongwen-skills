@@ -27,6 +27,7 @@ name 字段与目录名一致"的目录；不加 --yes 或 --force 时只列出�
 from __future__ import annotations
 
 import argparse
+import errno
 import importlib.util
 import json
 import os
@@ -40,16 +41,15 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterator, List, Optional, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 UNVERIFIED_NOTE = "该路径来自社区资料，如不生效请查阅该工具文档"
-# .gongwen（单位画像）和 公文（用户产出）可能含内部信息，不复制到安装目录
-COPY_IGNORE = shutil.ignore_patterns(
-    "__pycache__", "*.pyc", "*.pyo", ".DS_Store", "Thumbs.db", ".gongwen", "公文",
-)
-# 卸载时，skill 目录内出现这些子目录即视为含用户资料，整个目录保留不删
+# 这五种运行缓存及系统文件不参与版本比对；用户资料只从安装源排除。
+RUNTIME_PATTERNS = ("__pycache__", "*.pyc", "*.pyo", ".DS_Store", "Thumbs.db")
+RUNTIME_IGNORE = shutil.ignore_patterns(*RUNTIME_PATTERNS)
 USER_DATA_DIRS = (".gongwen", "公文")
+COPY_IGNORE = shutil.ignore_patterns(*RUNTIME_PATTERNS, *USER_DATA_DIRS)
 AUTO_TARGET = "auto"
 MARKETPLACE_REL = ".claude-plugin/marketplace.json"
 CORE_PLUGIN = "gongwen"
@@ -636,11 +636,15 @@ def print_targets() -> None:
     print("另可用 --target auto：安装到 --detect 探测到的全部工具。")
 
 
+def _entries(folder: Path, ignore) -> set:
+    names = {p.name for p in folder.iterdir()}
+    return names - ignore(str(folder), names)
+
+
 def _same_contents(src: Path, dest: Path) -> bool:
     """按实际复制清单比对目录、文件名和字节；不根据修改时间判断。"""
-    entries = {p.name for p in src.iterdir()}
-    entries -= COPY_IGNORE(str(src), entries)
-    if entries != {p.name for p in dest.iterdir()}:
+    entries = _entries(src, COPY_IGNORE)
+    if entries != _entries(dest, RUNTIME_IGNORE):
         return False
     for name in entries:
         left, right = src / name, dest / name
@@ -655,6 +659,18 @@ def _same_contents(src: Path, dest: Path) -> bool:
     return True
 
 
+def _extra_files(src: Optional[Path], dest: Path) -> Iterator[Path]:
+    """列出旧版独有的文件，不跟随目标内的链接，不把运行缓存列为用户资料。"""
+    source_names = _entries(src, COPY_IGNORE) if src else set()
+    for name in sorted(_entries(dest, RUNTIME_IGNORE)):
+        old = dest / name
+        new = src / name if src and name in source_names else None
+        if not _is_link_like(old) and old.is_dir() and not os.path.ismount(old):
+            yield from _extra_files(new if new and new.is_dir() else None, old)
+        elif new is None or new.is_dir() or _is_link_like(old):
+            yield old
+
+
 def _backup_folder(path: Path, dry_run: bool, *, exclusive: bool = False) -> None:
     if _is_link_like(path) or (os.path.lexists(path) and (exclusive or not path.is_dir())):
         raise OSError(f"备份路径已被占用，请检查 {path}")
@@ -662,9 +678,37 @@ def _backup_folder(path: Path, dry_run: bool, *, exclusive: bool = False) -> Non
         path.mkdir(parents=True, exist_ok=not exclusive)
 
 
-def _move_legacy(base: Path, names: List[str], dry_run: bool, counts: Counter) -> None:
+def _move_dir(src: Path, dest: Path) -> None:
+    try:
+        src.rename(dest)
+        return
+    except OSError as exc:
+        if exc.errno != errno.EXDEV and getattr(exc, "winerror", None) != 17:
+            raise
+
+    def check_mount(folder, names):
+        # copytree 会穿过目录联接和挂载点；跨盘归档不能把外部目录当成本包的一部分搬走。
+        if Path(folder) != src and (_is_link_like(Path(folder)) or os.path.ismount(folder)):
+            raise OSError(f"包内有单独挂载或联接的目录，请先处理：{folder}")
+        return ()
+
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".gongwen-") as tmp:
+        staged = Path(tmp) / src.name
+        shutil.copytree(src, staged, symlinks=True, ignore=check_mount)
+        staged.rename(dest)
+    # 先从原位置整体移开，再清理源副本。清理中断也不会留下半个可用 skill。
+    try:
+        with tempfile.TemporaryDirectory(dir=src.parent, prefix=".gongwen-") as tmp:
+            src.rename(Path(tmp) / src.name)
+    except OSError as exc:
+        raise OSError(f"完整副本已存到 {dest}，清理原目录失败：{exc}") from exc
+
+
+def _move_legacy(base: Path, names: List[str], dry_run: bool, counts: Counter) -> bool:
     archive = base.parent / BACKUP_DIR
+    saved = False
     for old in _legacy_backups(base, names):
+        target = None
         try:
             _backup_folder(archive, dry_run)
             _backup_folder(archive / "legacy", dry_run)
@@ -675,37 +719,49 @@ def _move_legacy(base: Path, names: List[str], dry_run: bool, counts: Counter) -
                 number += 1
                 target = archive / "legacy" / f"{old.name}.{number}"
             if not dry_run:
-                old.rename(target)
+                _move_dir(old, target)
+            saved = True
             counts["移走旧备份"] += 1
             print(f"  {'[dry-run] ' if dry_run else ''}移走旧备份  {old.name} → {target}")
         except OSError as exc:
+            if target and target.is_dir():
+                saved = True
             counts["失败"] += 1
             print(f"  旧备份移动失败  {old}：{exc}")
+    return saved
 
 
 def _install_copy(src: Path, dest: Path, backup: Optional[Path]) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    # 完整复制后才挪开旧版。临时文件在 skills 之外，客户端看不到半成品。
-    with tempfile.TemporaryDirectory(dir=dest.parent.parent, prefix=".gongwen-") as tmp:
+    # 暂存到目标所在文件系统。即使 skills 是跨盘联接，发布也只需同盘改名。
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".gongwen-") as tmp:
         staged = Path(tmp) / src.name
         shutil.copytree(src, staged, ignore=COPY_IGNORE)
         if backup is not None:
-            dest.rename(backup)
+            _move_dir(dest, backup)
         try:
             staged.rename(dest)
-        except OSError:
-            if backup is not None and not os.path.lexists(dest):
-                backup.rename(dest)
+        except OSError as exc:
+            if backup is not None:
+                try:
+                    if os.path.lexists(dest):
+                        raise OSError(f"原位置已被占用：{dest}")
+                    _move_dir(backup, dest)
+                except OSError as restore_exc:
+                    raise OSError(f"新版安装失败（{exc}），旧版也没能自动恢复（{restore_exc}）。"
+                                  f"旧版在这里：{backup}，可以手工挪回 skills 目录 {dest.parent}。") from exc
             raise
 
 
 def _install_target(
     root: Path, base: Path, wanted: List[str], known: List[str], available: List[str],
     stamp: str, force: bool, dry_run: bool, counts: Counter,
-) -> None:
+) -> bool:
     archive = base.parent / BACKUP_DIR
     run_dir = archive / stamp
     reserved = False
+    archive_existed = os.path.lexists(archive)
+    saved = False
     prefix = "[dry-run] " if dry_run else ""
     extras = [name for name in known if name in available and name not in wanted]
     updated_extras = []
@@ -713,6 +769,7 @@ def _install_target(
         src, dest = root / "skills" / name, base / name
         selected = name in wanted
         backup = None
+        extra_files = []
         try:
             if os.path.lexists(dest):
                 if name not in known or not _owned_directory(dest, name):
@@ -728,6 +785,7 @@ def _install_target(
                         _backup_folder(run_dir, dry_run, exclusive=True)
                         reserved = True
                     backup = run_dir / name
+                    extra_files = [p.relative_to(dest).as_posix() for p in _extra_files(src, dest)]
             elif selected:
                 action = "新装"
             else:
@@ -735,16 +793,33 @@ def _install_target(
 
             if action != "已是最新" and not dry_run:
                 _install_copy(src, dest, backup)
+            if backup:
+                saved = True
             counts[action] += 1
             if action == "顺带更新":
                 updated_extras.append(name)
             note = f"（旧版备份：{backup}）" if backup else ""
             print(f"  {prefix}{action}  {name}{note}")
+            if extra_files:
+                shown = "、".join(extra_files[:5])
+                print(f"  {prefix}{name} 中新版没有的文件（包括你自己加的文件）共 {len(extra_files)} 个："
+                      f"{shown}{' 等' if len(extra_files) > 5 else ''}。这些文件没有带到新版，可到 {backup} 找回。")
         except OSError as exc:
+            if backup and backup.is_dir():
+                saved = True
             counts["失败"] += 1
             print(f"  失败  {name}：{exc}")
     if updated_extras:
-        print(f"  {prefix}顺带更新的 skill：{'、'.join(updated_extras)}")
+        print(f"  {prefix}顺带更新的 skill：{'、'.join(updated_extras)}。之前装过的本项目 skill 一并升级，避免新旧版本混用。")
+    if reserved and not dry_run and not saved:
+        try:
+            run_dir.rmdir()
+            if not archive_existed and not any(archive.iterdir()):
+                archive.rmdir()
+        except OSError as exc:
+            counts["失败"] += 1
+            print(f"  清理空备份目录失败：{exc}")
+    return saved
 
 
 def main(
@@ -821,6 +896,8 @@ def main(
     while any(os.path.lexists(folder / stamp) for folder in backup_roots):
         stamp = (datetime.strptime(stamp, stamp_format) + timedelta(seconds=1)).strftime(stamp_format)
     counts: Counter = Counter()
+    used_backups: List[Path] = []
+    prefix = "[dry-run] " if args.dry_run else ""
     done: Dict[str, str] = {}  # 已处理的目标目录 -> 目标名，避免重复复制
     for key in targets:
         target = TARGET_MAP[key]
@@ -834,21 +911,28 @@ def main(
         done[norm] = key
         if not target.verified(args.scope):
             print(f"  提醒：{UNVERIFIED_NOTE}")
+        moved_legacy = False
         try:
-            _move_legacy(base, known, args.dry_run, counts)
+            moved_legacy = _move_legacy(base, known, args.dry_run, counts)
         except OSError as exc:
             counts["失败"] += 1
             print(f"  无法检查旧备份  {base}：{exc}")
-        _install_target(root, base, wanted, known, available, stamp, args.force, args.dry_run, counts)
+        saved = _install_target(root, base, wanted, known, available, stamp, args.force, args.dry_run, counts)
+        if moved_legacy or saved:
+            used_backups.append(base.parent / BACKUP_DIR)
+            if key == "copilot" and args.scope == "project":
+                print(f"  {prefix}请勿把 .github/gongwen-backups/ 备份文件夹提交到 Git。")
 
     if wanted and not counts["失败"]:
         print_next_steps(targets, wanted, catalog, packs)
         if not args.dry_run:
             print_font_check(root, wanted)
-    prefix = "[dry-run] " if args.dry_run else ""
     print(f"{prefix}汇总：" + "、".join(f"{action} {counts[action]}" for action in
                                       ("新装", "已更新", "已是最新", "顺带更新", "移走旧备份")))
-    print("备份位置：" + "、".join(str(folder) for folder in backup_roots))
+    if used_backups:
+        print(f"{prefix}备份位置：" + "、".join(str(folder) for folder in used_backups))
+    else:
+        print(f"{prefix}本次没有产生备份。")
     if counts["失败"]:
         print(f"有 {counts['失败']} 项失败，请查看上方提示。")
         return 1
