@@ -69,7 +69,7 @@ How this differs from asking a general-purpose LLM to write directly:
 Verifiable evidence in the repository:
 
 - Traceable rules: every layout, punctuation, and numeral rule cites its clause number in [shared/rules/](shared/rules/); the lint engine runs 13 check categories across 41 document types ([gongwen_lint.py](shared/scripts/gongwen_lint.py)).
-- Tests: 3,191 unit tests pass across the repository (1 Windows symlink test skipped), and CI enforces skill validation, unit tests, and zero-egress static auditing.
+- Tests: 3,224 unit tests pass across the repository (1 Windows symlink test skipped), and CI enforces skill validation, unit tests, and zero-egress static auditing.
 - Benchmarks: across 372 test cases and 2,671 checks in the v1.0 benchmark, universal check pass rate reached 99.1% with skills vs. 68.7% without; head-to-head comparisons against 8 similar GitHub projects are in [Results](#results).
 - Air-gapped operation: the Xinchuang local toolbox binds only to `127.0.0.1`, makes no network requests, and retains no document text; all offline scripts pass automated code-level zero-egress auditing (`security_audit.py --strict`, blocking any networking code on commit); an 8-case guardrail smoke test passed 8/8 on `deepseek-chat` in both injection modes.
 - Stated limitations: real-hardware acceptance on Kylin OS and UnionTech UOS is not yet complete; benchmark judges are LLMs instead of human reviewers; personal-name detection is heuristic. Details in [Results](#results) and [FAQ](#faq).
@@ -297,7 +297,7 @@ Build the Xinchuang offline ZIP on an internet-connected staging machine (automa
 python3 tools/build_prompts.py --xinchuang --offline
 ```
 
-To bundle offline wheels for full GB/T 9704 Word and Excel chart generation (`python-docx`, `openpyxl`, `lxml`), pre-download wheels across 3 platforms (x86_64, Phytium/Kunpeng ARM64, Windows) x Python 3.9 to 3.12 = 12 `wheelhouse/<arch>/py<version>/` sets (LoongArch `loongarch64` has no `lxml` wheel on PyPI, so `build_wheelhouse.py` writes an `INSTALL.txt` with steps to install `python3-docx python3-openpyxl python3-lxml` from the intranet OS repo, or falls back automatically to zero-dependency Word formatting):
+To bundle offline wheels for full GB/T 9704 Word and Excel chart generation (`python-docx`, `openpyxl`, `lxml`), pre-download wheels across 3 platforms (x86_64, Phytium/Kunpeng ARM64, Windows) x Python 3.9 to 3.13 = 15 `wheelhouse/<arch>/py<version>/` sets (LoongArch `loongarch64` has no `lxml` wheel on PyPI, so `build_wheelhouse.py` writes an `INSTALL.txt` with steps to install `python3-docx python3-openpyxl python3-lxml` from the intranet OS repo, or falls back automatically to zero-dependency Word formatting):
 
 ```bash
 python3 tools/build_wheelhouse.py --arch all
@@ -330,6 +330,8 @@ pip install -i https://pypi.tuna.tsinghua.edu.cn/simple python-docx openpyxl
 ```
 
 You can still use the suite without these packages or without Python; see the zero-dependency intranet options above.
+
+Health check: unsure which version is installed or whether it is complete? Run `python tools/install.py --doctor` (or pass `--doctor` to the one-step scripts). It is read-only and lists the project's skills installed in each tool, their versions, whether they match this repository, plus Python, layout dependencies and standard fonts.
 
 Uninstall: if installed via Option 1 or `tools/install.py`, append `--uninstall` to your original install command to preview the removal list, then add `--yes` to delete; if installed via the Claude Code plugin marketplace, run `/plugin uninstall gongwen@dyz-gongwen-skills`.
 
@@ -445,7 +447,7 @@ dyz-gongwen-skills/
 │   └── 启动工具箱.sh/.bat/.desktop
 ├── tools/                   # install.py installer, build_prompts.py builder, validate.py, security_audit.py
 ├── evals/                   # bench/ full eval, compete/ head-to-head eval, xinchuang/ smoke eval, results/
-├── tests/                   # Unit test suite (3,191 tests)
+├── tests/                   # Unit test suite (3,224 tests)
 ├── examples/                # 6 end-to-end runnable walkthroughs (A to F)
 ├── docs/                    # Architecture design, authoring specs, eval guides, release notes
 ├── install.ps1 / install.sh # One-line installers (Windows / macOS / Linux)
@@ -626,7 +628,7 @@ Current version: `v1.3.1` (2026-12-03). Previous release: `v1.3.0` (2026-11-27).
 - Personal-name detection rebuilt as a shared module (`gw_names.py`) across the hospital, SOE, and K-12 checkers (anchor + candidate scoring, high confidence -> P0, low confidence -> P1), masking matched names in excerpts as `〔姓名N〕`. Clause-level exemptions and procedural-inversion rules are unified across the hospital and SOE packs on a conservative basis: disposal exemptions look only at the hit clause, source exemptions look at the hit clause and the immediately preceding clause, and "already executed + submitted for deliberation" combinations emit a P1 prompt while P0 is reserved for explicit phrases such as "started construction ahead of approval, completing procedures retroactively". These checks match surface wording and cover common paraphrases without guaranteeing exhaustiveness.
 - Expanded to 39 hospital rules and 40 SOE checks, backed by a 59-document whole-text regression corpus (22 hospital, 19 SOE, 18 K-12) and dedicated name-detection tests. Name recall is broken down by syntactic context instead of a single blended percentage: roughly 95% to 100% after punctuation or brackets, vs. roughly 69% to 73% (~43% on constructed names) after out-of-vocabulary verbs or nouns, mostly as P1 prompts (see Section 8 of `CHANGELOG.md`). Corpus detection rates are broken down by source: items derived from reviewer sentences do not count as independent recall, and three successive batches of independent review material have been folded into the regression suite and are no longer held-out sets. Name detection remains heuristic and requires human review (see "Known limitations" in `CHANGELOG.md`).
 - K-12 checker reworked and synced across review checklists, docs, and standalone prompts; standalone prompts add omission-marker support; Xinchuang hardware acceptance checklist completed.
-- 3,191 unit tests pass across the repository (1 Windows symlink test skipped).
+- 3,224 unit tests pass across the repository (1 Windows symlink test skipped).
 
 </details>
 
@@ -673,7 +675,7 @@ Commercial licensing and partnership inquiries can also reach the author here.
 
 </div>
 
-Found a rule error, hit an uncovered scenario, or spotted a bug? Open an [Issue](https://github.com/duyunzhoudyz/dyz-gongwen-skills/issues/new/choose) using the matching form; field notes and workflow tips are welcome via Issues or the user group above. Development guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a rule error, hit an uncovered scenario, or spotted a bug? Open an [Issue](https://github.com/duyunzhoudyz/dyz-gongwen-skills/issues/new/choose) using the matching form; field notes, writing tips and industry materials go to [Discussions](https://github.com/duyunzhoudyz/dyz-gongwen-skills/discussions), and if GitHub is inconvenient, scan the WeCom QR code above to join the user group. Development guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If this project helped when a deadline was tight, leave a [Star](https://github.com/duyunzhoudyz/dyz-gongwen-skills/stargazers), click Watch -> Releases in the top-right corner for updates, or buy the author a cup of tea.
 

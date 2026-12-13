@@ -11,6 +11,7 @@
   python tools/install.py --target trae --scope project --dry-run
   python tools/install.py --target auto --uninstall          # 只列出将要删除的目录
   python tools/install.py --target auto --uninstall --yes    # 确认后删除
+  python tools/install.py --doctor                           # 只读体检：装了哪些、哪一版、是否完整
 
 安装哪些 skill：默认只装核心插件 gongwen 的 skill，行业包用 --pack 选装，清单都读自
 .claude-plugin/marketplace.json；仓库中没有该文件时，安装 skills/ 下的全部 skill。
@@ -22,7 +23,8 @@ gongwen-backups/legacy/。安装过程保留用户文件，--dry-run 可提前�
 --uninstall 只删除"目录名是 marketplace.json 中的 skill 名、且目录内 SKILL.md 的
 name 字段与目录名一致"的目录；不加 --yes 或 --force 时只列出，不删除。
 --detect 和 --target auto 只检查用户目录和命令是否存在，不联网、不运行这些工具。
-退出码：0 成功；1 部分 skill 安装或删除失败；2 参数或配置错误；3 --target auto 未探测到任何工具。
+--doctor 只读体检：各目标装了哪些本项目 skill、哪一版、与本仓库是否一致，以及 Python、排版依赖、标准字体。
+退出码：0 成功；1 部分 skill 安装或删除失败，或 --doctor 发现需要处理的问题；2 参数或配置错误；3 --target auto 未探测到任何工具。
 """
 from __future__ import annotations
 
@@ -152,7 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
             "有变化的旧版本备份到 skills 父目录的 gongwen-backups/<时间戳>/，旧式备份移到其 legacy/ 下。\n"
             "--uninstall 只删除本项目安装的 skill 目录，且需 --yes 确认。"
         ),
-        epilog="退出码：0 成功；1 部分 skill 安装或删除失败；2 参数或配置错误；3 --target auto 未探测到任何工具。",
+        epilog="退出码：0 成功；1 部分 skill 安装或删除失败，或 --doctor 发现需要处理的问题；2 参数或配置错误；3 --target auto 未探测到任何工具。",
         formatter_class=ChineseHelpFormatter,
         add_help=False,
     )
@@ -204,6 +206,12 @@ def build_parser() -> argparse.ArgumentParser:
              "可配合 --pack、--skills 只卸载一部分",
     )
     parser.add_argument("--yes", action="store_true", help="确认执行 --uninstall 列出的删除操作")
+    parser.add_argument(
+        "--doctor",
+        action="store_true",
+        help="体检（只读）：列出各目标已装的本项目 skill、版本、与本仓库是否一致，以及 Python、排版依赖和标准字体；"
+             "不写 --target 时检查探测到的全部工具",
+    )
     parser.add_argument("--root", type=Path, metavar="DIR", help="仓库根目录（默认为本脚本所在仓库，主要供测试使用）")
     return parser
 
@@ -621,6 +629,116 @@ def print_font_check(root: Path, wanted: List[str]) -> None:
     print(output)
 
 
+# ---------- 体检 ----------
+
+def _manifest_version(folder: Path) -> Optional[str]:
+    """读取 skill 目录下 manifest.json 的 version；读不到返回 None。"""
+    try:
+        data = json.loads((folder / "manifest.json").read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    version = data.get("version") if isinstance(data, dict) else None
+    return version if isinstance(version, str) and version else None
+
+
+def _missing_fonts(root: Path) -> Optional[List[str]]:
+    """调用排版 skill 的字体检查，返回缺失的标准字体名；检查不了返回 None。只读，不联网。"""
+    script = root / FONT_CHECK_REL
+    if not script.is_file():
+        return None
+    try:
+        result = subprocess.run(
+            [sys.executable, "-X", "utf8", str(script), "--json"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        missing = json.loads(result.stdout or "").get("missing_fonts")
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        return None
+    if not isinstance(missing, list):
+        return None
+    return [str(item.get("font") or item.get("role") or "未知字体" if isinstance(item, dict) else item)
+            for item in missing]
+
+
+def run_doctor(
+    root: Path, targets: List[str], scope: str, home: Path, cwd: Path,
+    catalog: Optional[Catalog], available: List[str],
+) -> int:
+    """只读体检：各目标装了哪些本项目 skill、是哪一版、与本仓库是否一致，以及运行环境。
+
+    不写入、不联网。返回 0 表示没有需要处理的问题，1 表示有（内容不一致、核心 skill 没装全等）。
+    """
+    known = catalog.all_skills if catalog else available
+    core = [name for name in (catalog.core if catalog else available) if name in available]
+    problems = 0
+    done: Dict[str, str] = {}
+    print("体检（只读，不写入、不联网）：")
+    for key in targets:
+        target = TARGET_MAP[key]
+        base = resolve_base(target, scope, home, cwd)
+        print(f"目标 {key}（{target.label}，{scope} 级）：{base}")
+        norm = os.path.normcase(os.path.abspath(base))
+        if norm in done:
+            print(f"  与目标 {done[norm]} 的目录相同，见上。")
+            continue
+        done[norm] = key
+        installed: List[str] = []
+        same = 0
+        for name in known:
+            dest = base / name
+            if not os.path.lexists(dest):
+                continue
+            if not _owned_directory(dest, name):
+                problems += 1
+                print(f"  需留意  {name}：同名路径无法确认为本项目的 skill（链接、缺 SKILL.md 或 name 不一致），安装时会跳过")
+                continue
+            installed.append(name)
+            version = _manifest_version(dest) or "版本未知"
+            if name not in available:
+                problems += 1
+                print(f"  需处理  {name}（{version}）：本仓库已没有这个 skill，可用 --uninstall --skills {name} 卸载")
+                continue
+            try:
+                identical = _same_contents(root / "skills" / name, dest)
+            except OSError as exc:
+                problems += 1
+                print(f"  需处理  {name}（{version}）：读取失败（{exc}）")
+                continue
+            if identical:
+                same += 1
+                continue
+            problems += 1
+            repo_version = _manifest_version(root / "skills" / name) or "版本未知"
+            print(f"  需处理  {name}：已装 {version}，本仓库 {repo_version}，内容不一致（旧版本或本地改过）；"
+                  "重跑安装即可更新，旧内容会先备份")
+        if not installed:
+            print("  未安装本项目的 skill。")
+            continue
+        print(f"  已装 {len(installed)} 个，其中 {same} 个与本仓库一致。")
+        absent_core = [name for name in core if name not in installed]
+        if absent_core:
+            problems += 1
+            print(f"  需处理  核心 skill 没装全，缺：{'、'.join(absent_core)}；重跑安装即可补齐")
+
+    print("运行环境：")
+    print(f"  Python       {sys.version.split()[0]}（{sys.executable}）")
+    for pip_name, module in FORMAT_DEPS:
+        print(f"  {pip_name:<12} {'已安装' if module_available(module) else '未安装（排版改为输出手动设置清单）'}")
+    fonts = _missing_fonts(root)
+    if fonts is None:
+        print("  标准字体     没能检查，可运行 python skills/gongwen-format/scripts/gw_fonts.py 查看")
+    elif fonts:
+        print(f"  标准字体     缺 {len(fonts)} 款：{'、'.join(fonts)}；"
+              "获取与安装方法运行 python skills/gongwen-format/scripts/gw_fonts.py 查看")
+    else:
+        print("  标准字体     齐全")
+    if problems:
+        print(f"体检结果：有 {problems} 项需要处理，见上方“需处理”“需留意”。")
+        return 1
+    print("体检结果：没有需要处理的问题。")
+    return 0
+
+
 def print_targets() -> None:
     print("支持的安装目标：")
     print(f"  {'target':<10} {'user 级':<22} {'project 级':<20} 状态      说明")
@@ -843,6 +961,8 @@ def main(
         return 0
 
     targets = _split_csv(args.target)
+    if args.doctor and not targets:
+        targets = [AUTO_TARGET]
     if not targets:
         print("错误：请用 --target 指定安装目标（或 --target auto 自动探测）；可先运行 --list-targets 查看支持的目标。")
         return 2
@@ -880,6 +1000,8 @@ def main(
             print(NO_TOOL_HINT)
             return 3
 
+    if args.doctor:
+        return run_doctor(root, targets, args.scope, home, cwd, catalog, list_installable_skills(root))
     if args.uninstall:
         return run_uninstall(names, targets, args.scope, home, cwd, args.yes or args.force, args.dry_run)
 

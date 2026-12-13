@@ -15,7 +15,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 NL = chr(10)
 PACKAGES = ['python-docx', 'openpyxl', 'lxml']  # 版本不写死，传递依赖由 pip 自己解析
-PYTHONS = ['3.9', '3.10', '3.11', '3.12']
+PYTHONS = ['3.9', '3.10', '3.11', '3.12', '3.13']
 ARCHS = ['x86_64', 'aarch64', 'loongarch64', 'win_amd64']
 WHEELHOUSE = 'wheelhouse'
 # 架构 -> pip --platform 标签；manylinux2014 即 manylinux_2_17，要求目标机 glibc >= 2.17

@@ -8,6 +8,7 @@
 #   bash install.sh --pack hospital    # 加装行业包（可选 hospital、university、k12、soe、grassroots、all）
 #   bash install.sh --target qwen      # 只装到指定工具
 #   bash install.sh --uninstall        # 列出可卸载的 skill，加 --yes 才删除
+#   bash install.sh --doctor           # 只读体检：装了哪些、哪一版、是否完整
 #
 # 本脚本做三件事：
 #   1. 检查 Python 3.9 及以上，没有就给出下载指引；
@@ -30,6 +31,7 @@ HAS_TARGET=0
 SKIP_DEPS=0
 SHOW_HELP=0
 UNINSTALL=0
+DOCTOR=0
 PASS_ARGS=()
 
 for arg in "$@"; do
@@ -39,6 +41,7 @@ for arg in "$@"; do
     --target|--target=*) HAS_TARGET=1; PASS_ARGS+=("$arg") ;;
     --uninstall) UNINSTALL=1; SKIP_DEPS=1; PASS_ARGS+=("$arg") ;;
     --detect|--list-targets) SKIP_DEPS=1; PASS_ARGS+=("$arg") ;;
+    --doctor) DOCTOR=1; SKIP_DEPS=1; PASS_ARGS+=("$arg") ;;
     -h|--help) SHOW_HELP=1; SKIP_DEPS=1; PASS_ARGS+=("--help") ;;
     *) PASS_ARGS+=("$arg") ;;
   esac
@@ -152,7 +155,9 @@ if [ "$SKIP_DEPS" -eq 0 ]; then
   fi
 fi
 
-if [ "$UNINSTALL" -eq 1 ]; then
+if [ "$DOCTOR" -eq 1 ]; then
+  step "体检"
+elif [ "$UNINSTALL" -eq 1 ]; then
   step "卸载 skill"
 else
   step "安装 skill"

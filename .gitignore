@@ -12,6 +12,12 @@ ENV/
 # 构建产物：离线包不入库（dist/prompts/ 需要入库）
 dist/offline/
 
+# 渠道包及其旧版备份：含历史投稿和审核记录，由 tools/build_channel_packages.py 重打，不入库
+dist/publish/
+dist/redskill/
+dist/workbuddy/
+dist/_渠道包旧版-*/
+
 # 用户的单位画像，可能含内部信息，必须忽略
 .gongwen/
 

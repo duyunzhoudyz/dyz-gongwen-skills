@@ -8,6 +8,7 @@ dyz-gongwen-skills 一键安装脚本（Windows PowerShell 5.1 及以上）
   powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital    # 加装行业包（可选 hospital、university、k12、soe、grassroots、all）
   powershell -ExecutionPolicy Bypass -File .\install.ps1 --target qwen      # 只装到指定工具
   powershell -ExecutionPolicy Bypass -File .\install.ps1 --uninstall        # 列出可卸载的 skill，加 --yes 才删除
+  powershell -ExecutionPolicy Bypass -File .\install.ps1 --doctor           # 只读体检：装了哪些、哪一版、是否完整
 
 本脚本做三件事：
   1. 检查 Python 3.9 及以上，没有就给出下载指引；
@@ -101,8 +102,8 @@ foreach ($a in $args) {
 $DryRun = $WhatIf.IsPresent -or ($PassArgs -contains '--dry-run')
 $HasTarget = @($PassArgs | Where-Object { $_ -eq '--target' -or $_ -like '--target=*' }).Count -gt 0
 $ShowHelp = @($PassArgs | Where-Object { $_ -eq '-h' -or $_ -eq '--help' }).Count -gt 0
-# 只查询、卸载或看帮助时，不需要检查排版依赖
-$SkipDeps = $ShowHelp -or @($PassArgs | Where-Object { $_ -eq '--detect' -or $_ -eq '--list-targets' -or $_ -eq '--uninstall' }).Count -gt 0
+# 只查询、体检、卸载或看帮助时，不需要检查排版依赖
+$SkipDeps = $ShowHelp -or @($PassArgs | Where-Object { $_ -eq '--detect' -or $_ -eq '--list-targets' -or $_ -eq '--uninstall' -or $_ -eq '--doctor' }).Count -gt 0
 
 # 让 Python 的中文输出在控制台和重定向文件中都不乱码；脚本结束时恢复原设置
 $OldOutputEncoding = $null
@@ -182,7 +183,7 @@ try {
             }
         }
 
-        if ($PassArgs -contains '--uninstall') { Write-Step '卸载 skill' } else { Write-Step '安装 skill' }
+        if ($PassArgs -contains '--doctor') { Write-Step '体检' } elseif ($PassArgs -contains '--uninstall') { Write-Step '卸载 skill' } else { Write-Step '安装 skill' }
         $finalArgs = @()
         if (-not $HasTarget) { $finalArgs += @('--target', 'auto') }
         $finalArgs += $PassArgs

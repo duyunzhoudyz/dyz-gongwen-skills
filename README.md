@@ -69,7 +69,7 @@ dyz-gongwen-skills 是一套公文写作 Skill，共 22 个（17 个核心 + 5 �
 可核实的证据：
 
 - 规则可溯源：每条格式、标点、数字规则标注条款号，整理在 [shared/rules/](shared/rules/)；机检引擎 13 类检查、41 种文书（[gongwen_lint.py](shared/scripts/gongwen_lint.py)）。
-- 测试：全仓库 3191 项单元测试通过（1 项 Windows 符号链接用例跳过），CI 门禁含校验、测试与零外联审计。
+- 测试：全仓库 3224 项单元测试通过（1 项 Windows 符号链接用例跳过），CI 门禁含校验、测试与零外联审计。
 - 评测：v1.0 全量 372 条用例、2671 项检查，装 skill 通用检查通过率 99.1%，不装 68.7%；与 8 个同类项目同台对比见[效果](#效果)。
 - 离线：信创工具箱只监听 127.0.0.1，不联网、不保存正文；全部离线脚本通过代码级零外联自动审计（`security_audit.py --strict`，每次提交自动拦截任何联网代码）；8 条防线抽测在 deepseek-chat 上双模式 8/8 通过。
 - 局限也写在明处：银河麒麟/统信 UOS 真机验收尚未完成；评测评审是 LLM 不是人工；姓名识别是启发式检查。详见[效果](#效果)与[常见问题](#常见问题)。
@@ -297,7 +297,7 @@ python3 skills/gongwen-format/scripts/ofd_check.py output.ofd
 python3 tools/build_prompts.py --xinchuang --offline
 ```
 
-如需把国标 Word 完整排版依赖（python-docx、openpyxl、lxml）的离线 wheel 一并收入离线包（预下载 x86_64、飞腾・鲲鹏 ARM64、Windows 三个平台 × Python 3.9～3.12，共 12 组 `wheelhouse/<架构>/py<版本>/`；龙芯 loongarch64 因 PyPI 暂无 lxml wheel 不下载，只生成含系统包安装步骤的 `INSTALL.txt`，需从内网系统源装 `python3-docx python3-openpyxl python3-lxml`，或自动降级零依赖排版）：
+如需把国标 Word 完整排版依赖（python-docx、openpyxl、lxml）的离线 wheel 一并收入离线包（预下载 x86_64、飞腾・鲲鹏 ARM64、Windows 三个平台 × Python 3.9～3.13，共 15 组 `wheelhouse/<架构>/py<版本>/`；龙芯 loongarch64 因 PyPI 暂无 lxml wheel 不下载，只生成含系统包安装步骤的 `INSTALL.txt`，需从内网系统源装 `python3-docx python3-openpyxl python3-lxml`，或自动降级零依赖排版）：
 
 ```bash
 python3 tools/build_wheelhouse.py --arch all
@@ -330,6 +330,8 @@ pip install -i https://pypi.tuna.tsinghua.edu.cn/simple python-docx openpyxl
 ```
 
 没有装这些依赖或没有 Python 也能用，见上方信创零依赖方案。
+
+体检：不确定装的是哪一版、是否装全，运行 `python tools/install.py --doctor`（或给一键脚本加 `--doctor`）。它只读不写，列出各工具里已装的本项目 skill、版本、与本仓库是否一致，以及 Python、排版依赖和标准字体。
 
 卸载：通过方式一或 `tools/install.py` 安装的，在原安装命令末尾加 `--uninstall` 预览清单，确认后再加 `--yes` 删除；Claude Code 插件市场安装的用 `/plugin uninstall gongwen@dyz-gongwen-skills`。
 
@@ -445,7 +447,7 @@ dyz-gongwen-skills/
 │   └── 启动工具箱.sh/.bat/.desktop
 ├── tools/                   # install.py 安装器、build_prompts.py 提示词构建、validate.py 校验、security_audit.py 零外联审计
 ├── evals/                   # bench/ 全量评测、compete/ 同台对比、xinchuang/ 防线抽测、results/ 报告
-├── tests/                   # 单元测试（3191 项）
+├── tests/                   # 单元测试（3224 项）
 ├── examples/                # 6 套端到端实跑示例（A～F）
 ├── docs/                    # 顶层设计、开发规范、评测手册、发布记录
 ├── install.ps1 / install.sh # 一键安装脚本（Windows / macOS / Linux）
@@ -626,7 +628,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 - 实名识别重做为三包共用模块：医院、国企、中小学专检共用 `gw_names.py`（锚点 + 候选打分，高置信报 P0、低置信报 P1）；摘录里的姓名遮蔽为〔姓名N〕。分句豁免与程序倒置判定在医院、国企两包统一，采取保守口径：处置类豁免只看命中所在分句，出处类看命中分句与前一分句；“已执行 + 提请审议”的组合判定只给 P1 提示，P0 只来自“先行开工、补办手续”等显式写法。这些判断按词面进行，常见换说法会被识别，但不保证穷尽。
 - 医院 39 条、国企 40 项规则；入库 59 篇整篇文书回归语料（医院 22、国企 19、中小学 18）与姓名识别测试。姓名召回不报单一百分比，按语境分类给出：标点与括注约 95%～100%，词表外动词或名词后只有约 69%～73%（人工名约 43%），且多为 P1 提示（见 CHANGELOG“八、测试与语料”）。语料检出率按来源分开报告，其中取自评审原句的不能算独立检出率；先后三批独立复审的材料都已用于回归、不再是留出集。实名识别仍是启发式检查，有已知局限，机检结果须人工复核（见 CHANGELOG“已知局限”）。
 - 中小学行业包机检重做并同步审稿清单、文档与提示词版；提示词版支持省略标记；补齐信创真机验收清单。
-- 全仓库 3191 项单元测试通过（1 项 Windows 符号链接用例跳过）。
+- 全仓库 3224 项单元测试通过（1 项 Windows 符号链接用例跳过）。
 
 </details>
 
@@ -673,7 +675,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 
 </div>
 
-规则写错了、遇到新场景、发现 bug，请到 [Issues](https://github.com/duyunzhoudyz/dyz-gongwen-skills/issues/new/choose) 选对应表单；使用心得也可以提 Issue，或扫上面的二维码进群交流。参与开发见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+规则写错了、遇到新场景、发现 bug，请到 [Issues](https://github.com/duyunzhoudyz/dyz-gongwen-skills/issues/new/choose) 选对应表单；使用心得、写作经验和行业素材到 [Discussions](https://github.com/duyunzhoudyz/dyz-gongwen-skills/discussions) 讨论，不方便用 GitHub 的，扫上面的企业微信二维码进群反馈。参与开发见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 如果这个项目在你最需要的时候帮了你，可以点一个 [Star](https://github.com/duyunzhoudyz/dyz-gongwen-skills/stargazers) 或在右上角 Watch Releases 关注后续版本，或者请作者喝杯茶。
 

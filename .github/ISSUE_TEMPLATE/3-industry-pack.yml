@@ -10,7 +10,7 @@ body:
         - 单位名称、人名、数据一律虚构，单位写作"某医院""某高校""某集团"等；
         - 不提交任何真实的内部文件或其片段，哪怕已经公开；
         - 不含涉密信息和个人信息（身份证号、手机号、病案号、学号、家庭住址等）。
-        投稿内容会以本项目的 MIT 许可证发布。
+        投稿内容会并入本项目，以本项目的 PolyForm Noncommercial 1.0.0 许可证发布。
 
   - type: dropdown
     id: pack
@@ -76,5 +76,5 @@ body:
           required: true
         - label: 不含涉密信息和个人信息
           required: true
-        - label: 同意投稿内容以本项目的 MIT 许可证发布
+        - label: 同意投稿内容以本项目的 PolyForm Noncommercial 1.0.0 许可证发布
           required: true

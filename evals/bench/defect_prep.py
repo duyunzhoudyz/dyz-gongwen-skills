@@ -25,7 +25,7 @@ HEADER = """# 缺陷归因任务：{skill}
 
 背景：我们用真实模型对 skill「{skill}」的评测用例做了"装 skill（A 组）与不装 skill（B 组）"对比。下面列出 A 组没有通过的期望（expectations）。A 组运行时先读了 SKILL.md 及其引用的 references，再按用户消息作答。你的任务是逐条判断失败原因，找出 skill 说明本身的缺陷。
 
-只读，不要修改 D:\\公文写作skill 仓库中的任何文件。
+只读，不要修改 {repo} 仓库中的任何文件。
 
 ## 你可以读取
 - skill 目录：{skill_dir}（SKILL.md、references、scripts；也可以看 evals\\evals.json 了解用例全貌）
@@ -96,7 +96,7 @@ def main():
                 bv = b.get(i, {})
                 lines.append(f"  - B 组（不装 skill）：{'通过' if bv.get('pass') else '未通过'}；{bv.get('evidence', '')}")
             blocks.append("\n".join(lines) + "\n")
-        text = HEADER.format(skill=skill, skill_dir=REPO / "skills" / skill, bench=bench) + "\n".join(blocks)
+        text = HEADER.format(skill=skill, skill_dir=REPO / "skills" / skill, bench=bench, repo=REPO) + "\n".join(blocks)
         (bench / "defects" / f"{skill}.md").write_text(text, encoding="utf-8")
         print(f"{skill}: A 组失败项 {n} 条")
     return 0
