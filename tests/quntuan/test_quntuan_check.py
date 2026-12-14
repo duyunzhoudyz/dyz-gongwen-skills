@@ -259,6 +259,115 @@ class RuleTest(Base):
         self.assertNotIn("QTN-006", self.ids(text, ref="周某2500元；2名"))
 
 
+class ReviewFixTest(Base):
+    """独立评审意见的回归用例（每条正反例）。"""
+
+    # P1-1 单位来信地址降 P1；竞赛编组不算住址
+    def test_002_office_address_p1(self) -> None:
+        text = PASS_BF.replace("监督电话：0731-84000000（工会办公室）。",
+                               "监督电话：0731-84000000；来信地址：贵阳市观山湖区长岭路100号工会办公室301室。")
+        found = self.found("QTN-002", text)
+        self.assertTrue(found)
+        self.assertTrue(all(i["level"] == "P1" for i in found), found)
+        # 没有地址标签，但命中处前 8 字内有工会
+        text = PASS_BF.replace("监督电话：0731-84000000（工会办公室）。",
+                               "监督电话：0731-84000000，市总工会服务中心长岭路100号2楼203室受理。")
+        found = self.found("QTN-002", text)
+        self.assertTrue(found)
+        self.assertTrue(all(i["level"] == "P1" for i in found), found)
+
+    def test_002_home_address_still_p0(self) -> None:
+        found = self.found("QTN-002", PASS_BF.replace("机修车间", "家住某区幸福路12号3单元502室，工会办公室核实"))
+        self.assertIn("P0", {i["level"] for i in found})
+        found = self.found("QTN-002", PASS_BF.replace("机修车间", "某小区5栋2单元301室"))
+        self.assertEqual({i["level"] for i in found}, {"P0"})
+        found = self.found("QTN-002", PASS_BF.replace("机修车间", "某村3组12号"))
+        self.assertEqual({i["level"] for i in found}, {"P0"})
+
+    def test_002_contest_station_not_address(self) -> None:
+        text = "2027年一线班组劳动竞赛方案\n\n　　比赛在A区1组2号工位进行，3组5号选手为替补，2组4号机台备用。\n"
+        self.assertNotIn("QTN-002", self.ids(text))
+
+    # P1-2 助学、送温暖公示认作帮扶公示
+    def test_kind_aid_publicity(self) -> None:
+        for title in ("金秋助学名单公示", "2026年春节送温暖对象公示", "困难职工补助发放公示"):
+            result = self.check(title + "\n\n　　张某，机修车间，拟发放2000元。\n")
+            self.assertEqual(result["kind"], "帮扶公示", title)
+            self.assertIn("QTN-001", [i["id"] for i in result["issues"]], title)
+
+    def test_kind_aid_not_publicity(self) -> None:
+        self.assertEqual(self.check("金秋助学活动方案\n\n正文。")["kind"], "其他")
+        self.assertEqual(self.check("关于开展送温暖活动的通知\n\n正文。")["kind"], "其他")
+
+    # P1-3 --ref 数字前不能紧接数字或小数点
+    BF_NUM = ("困难职工帮扶对象公示\n\n　　拟帮扶5人，每人帮扶金500元，占比5%。\n"
+              "　　公示时间：1月11日至1月15日。监督电话：0731-84000000。\n")
+
+    def test_006_no_substring_match(self) -> None:
+        found = self.found("QTN-006", self.BF_NUM, ref="共15人，每人1500元，占比0.5%。")
+        values = {i["excerpt"] for i in found}
+        self.assertEqual(values, {"5人", "500元", "5%"})
+
+    def test_006_exact_match_passes(self) -> None:
+        self.assertNotIn("QTN-006", self.ids(self.BF_NUM, ref="共5人，每人500元，占比5%。"))
+        self.assertNotIn("QTN-006", self.ids(self.BF_NUM, ref="名单：5人；标准：500元/人；5%。"))
+
+    # P2-1 说明性文字不算留痕
+    def test_005_explanatory_no_hit(self) -> None:
+        text = ("团员教育评议工作方案\n\n　　评议等次为优秀、合格、基本合格、不合格四个等次。\n"
+                "　　每名团员限投1票。\n　　计划参会团员30人。\n　　评议等次为合格和基本合格的，按程序报上级团委。\n")
+        self.assertEqual(self.found("QTN-005", text), [])
+
+    def test_005_explanatory_still_hit(self) -> None:
+        self.assertIn("QTN-005", self.ids("团支部组织生活会记录\n\n计划参会30人，与会团员一致同意。\n"))
+        self.assertIn("QTN-005", self.ids("团员教育评议记录\n\n经投票，赞成16票。\n"))
+        self.assertIn("QTN-005", self.ids("团员教育评议记录\n\n张某评议等次为优秀。\n"))
+        self.assertIn("QTN-005", self.ids("团员教育评议记录\n\n应到18人，实到17人。\n"))
+
+    def test_005_truncation_note(self) -> None:
+        text = "团支部组织生活会记录\n\n一致同意。一致通过。全票通过。顺利召开。圆满完成。\n"
+        result = self.check(text)
+        found = [i for i in result["issues"] if i["id"] == "QTN-005"]
+        self.assertEqual(len(found), 3)
+        self.assertTrue(any("另有 2 处未列出" in i["message"] for i in found))
+        self.assertTrue(any("QTN-005" in n and "另有 2 处未列出" in n for n in result["notes"]))
+        # 不超过上限的不加
+        result = self.check("团支部组织生活会记录\n\n一致同意。一致通过。全票通过。\n")
+        self.assertFalse(any("未列出" in i["message"] for i in result["issues"]))
+        self.assertFalse(any("未列出" in n for n in result["notes"]))
+
+    def test_006_truncation_note(self) -> None:
+        text = "工作情况\n\n　　11元，12元，13元，14元，15元，16元，17元。\n"
+        result = self.check(text, ref="无数字")
+        found = [i for i in result["issues"] if i["id"] == "QTN-006"]
+        self.assertEqual(len(found), 5)
+        self.assertTrue(any("另有 2 处未列出" in n for n in result["notes"]))
+        result = self.check("工作情况\n\n　　11元，12元。\n", ref="无数字")
+        self.assertFalse(any("未列出" in n for n in result["notes"]))
+
+    # P2-2 瘫痪、中风加语境
+    def test_002_sensitive_context_no_hit(self) -> None:
+        self.assertNotIn("QTN-002", self.ids("工作情况\n\n　　网络瘫痪两小时，系统瘫痪后恢复，属中风险事件，交通瘫痪。\n"))
+
+    def test_002_sensitive_context_hit(self) -> None:
+        for phrase in ("中风后行动不便", "长期瘫痪在床"):
+            found = self.found("QTN-002", PASS_BF.replace("因病致困", phrase))
+            self.assertTrue(found, phrase)
+            self.assertEqual(found[0]["level"], "P1")
+
+    # P2-3 公示期只写天数放行
+    def test_001_period_days_only(self) -> None:
+        old = "公示时间：2027年1月11日至1月15日"
+        for new in ("自1月11日起公示5个工作日", "公示期为5个工作日", "公示7天", "公示期为五个工作日"):
+            self.assertNotIn("QTN-001", self.ids(PASS_BF.replace(old, new)), new)
+
+    def test_001_single_date_not_period(self) -> None:
+        old = "公示时间：2027年1月11日至1月15日"
+        for new in ("公示时间：1月11日", "公示时间：十二月十五日", "现予公示"):
+            found = self.found("QTN-001", PASS_BF.replace(old, new))
+            self.assertTrue(any("公示期" in i["message"] for i in found), new)
+
+
 class SpecimenTest(Base):
     def run_file(self, name: str) -> dict:
         return quntuan_check.check_file(SPECIMENS / name)

@@ -52,7 +52,7 @@ RULES: Tuple[Tuple[str, str, str, Tuple[str, ...], str, str], ...] = (
     ("QTN-001", "P1", "公示要素", ("帮扶公示",),
      "困难职工帮扶公示缺公示期（起止日期或天数），或缺监督电话、来信地址、意见箱等反映渠道", BASIS_BF),
     ("QTN-002", "P0", "个人信息", (ALL,),
-     "出现身份证号、手机号、银行卡号、详细住址（联系方式一行的手机号，病名、残疾、婚姻、宗教、特定身份等信息降为 P1）",
+     "出现身份证号、手机号、银行卡号、详细住址（联系方式一行的手机号、单位来信或办公地址，病名、残疾、婚姻、宗教、特定身份等信息降为 P1）",
      BASIS_PRIVACY),
     ("QTN-003", "P1", "要约要素", ("协商要约",),
      "集体协商要约书缺回应期限，或缺协商事项（议题）", BASIS_YY),
@@ -74,7 +74,9 @@ MAX_NUM_ISSUES = 5
 _DATE = r"\d{1,2}\s*月\s*\d{1,2}\s*日"
 PERIOD_RE = re.compile(
     _DATE + r"[^。；;\n]{0,16}?(?:至|到|～|~|—|－|-)\s*(?:\d{4}\s*年\s*)?" + _DATE + r"|"
-    r"公示(?:期|时间)[^。；;\n]{0,8}?(?:\d{1,3}|[一二三四五六七八九十]{1,3})\s*(?:个)?(?:工作日|天|日)|"
+    # 天数口径：“公示期为5个工作日”“自12月15日起公示5个工作日”“公示7天”；
+    # 间隔里不跨数字、数字前不能紧接“月”或数字，免得把“公示时间：12月15日”这类单个日期当成公示期
+    r"公示(?:期|时间)?[^。；;\n\d]{0,8}?(?<![月\d一二三四五六七八九十])(?:\d{1,3}|[一二三四五六七八九十]{1,3})\s*个?(?:工作日|天|日)|"
     r"【待补：[^】]*公示[^】]*】")
 CHANNEL_RE = re.compile(
     r"(?:监督|举报|受理|咨询|联系|投诉)电话|电话[:：]|意见箱|信箱|邮箱|来信|来访|"
@@ -86,10 +88,20 @@ IDCARD_RE = re.compile(r"(?<![0-9A-Za-z])[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2
 BANK_RE = re.compile(r"(?:银行卡|卡号|账号|帐号|账户|帐户)[^\d\n]{0,8}(\d[\d ]{11,22}\d)")
 ADDRESS_RE = re.compile(
     r"\d+\s*(?:号楼|幢|栋|座)[^，。；\n]{0,6}?\d+\s*(?:单元|室|号|户)|\d+\s*单元[^，。；\n]{0,4}?\d+\s*(?:室|号|户)|"
-    r"(?:路|街|巷|弄|里)\s*\d+\s*号[^，。；\n]{0,6}?\d+\s*(?:室|户|单元)|\d+\s*组\s*\d+\s*号")
+    r"(?:路|街|巷|弄|里)\s*\d+\s*号[^，。；\n]{0,6}?\d+\s*(?:室|户|单元)|"
+    # 村民小组门牌；“1组2号工位”“3组5号选手”是竞赛编组，不算住址
+    r"\d+\s*组\s*\d+\s*号(?!\s*(?:工位|选手|机台|赛位|赛道|展位|座位|桌|参赛))")
 ADDRESS_LABEL_RE = re.compile(r"(?:家庭|户籍|居住|现)(?:住址|地址)\s*[:：]\s*(?!【)\S{4,}")
+# 单位地址的语境：帮扶公示本来就要写来信地址。整行有“来信地址”等标签，或命中处连同其前 8 字内有工会、办公室等，
+# 降为 P1 提示核对；同一行出现家庭住址字样的仍报 P0。
+OFFICE_ADDR_LABEL_RE = re.compile(r"(?:来信|通讯|通信|办公|联系|受理|来访|邮寄)地址")
+OFFICE_ADDR_NEAR_RE = re.compile(r"工会|受理|办公室|办公楼|会议室|机关|服务中心|服务站")
+HOME_ADDR_RE = re.compile(r"家庭|户籍|现住|居住|家住|住在|住址")
 SENSITIVE_RE = re.compile(
-    r"病史|确诊|罹患|身患|患有|癌症?(?!变)|肿瘤|尿毒症|白血病|透析|脑梗|中风|瘫痪|精神(?:疾病|障碍|病)|抑郁症|艾滋|传染病|"
+    r"病史|确诊|罹患|身患|患有|癌症?(?!变)|肿瘤|尿毒症|白血病|透析|脑梗|中风(?!险|采)|"
+    # “系统瘫痪”“交通瘫痪”不是健康信息
+    r"(?<!系统|交通|网络|通信|通讯|电网|服务|平台|运输|物流|生产|供电|供水|设备|机器|业务|管理|组织|工作)瘫痪|"
+    r"精神(?:疾病|障碍|病)|抑郁症|艾滋|传染病|"
     r"残疾等级|[一二三四]级(?:伤)?残疾?|婚姻状况|离异|离婚|丧偶|宗教信仰|信仰[^，。；\n]{0,4}?教|服刑|刑满释放|吸毒")
 CONTACT_LINE_RE = re.compile(r"联系人|联系电话|联系方式|咨询电话|监督电话|受理电话|举报电话|电话[:：]")
 # QTN-003
@@ -115,6 +127,11 @@ TRACE_RE = re.compile(
     r"(?:作|进行)了(?:发言|表态|点评|总结|自我批评)|(?:发言|点评)(?:中)?(?:指出|表示|认为|强调)|"
     r"(?:大家|团员们|与会人员)(?:纷纷|均)?表示")
 TRACE_EXEMPT_RE = re.compile(r"不得|不要|不写|不预填|禁止|勿|严禁|避免|不能|不代写|【待补")
+# 说明性写法不算留痕：列举等次名称（“优秀、合格、基本合格、不合格四个等次”）只豁免等次类命中；
+# “限投1票”“计划参会30人”等前瞻性说法只豁免带数字的票数、人数类命中
+TRACE_ENUM_RE = re.compile(
+    r"(?:优秀|合格|基本合格|不合格)\s*[、和及或/]\s*(?:优秀|合格|基本合格|不合格)|[两三四五2-5]\s*个?等次")
+TRACE_PLAN_RE = re.compile(r"限投|最多投|每人(?:可|限)?投|计划|拟|预计|预定")
 # QTN-006
 NUM_TOKEN_RE = re.compile(
     r"\d+(?:\.\d+)?\s*(?:万元|元)|\d+(?:\.\d+)?\s*(?:%|％)|\d+\s*(?:名|人|户|个班组|个车间)(?![次民])")
@@ -202,7 +219,8 @@ def detect_kind(title: str, head: str, explicit: Optional[str]) -> Tuple[str, st
                 return "提案答复", source
         if re.search(r"要约|集体协商(?:要求|建议)书|协商要求书", text):
             return "协商要约", source
-        if re.search(r"(?:帮扶|困难职工|救助|慰问)[^。\n]{0,16}公示|公示[^。\n]{0,10}(?:帮扶|困难职工)", text):
+        if re.search(r"(?:帮扶|困难职工|救助|慰问|送温暖|助学|金秋|补助)[^。\n]{0,16}公示|"
+                     r"公示[^。\n]{0,10}(?:帮扶|困难职工|送温暖|助学|救助|补助|慰问)", text):
             return "帮扶公示", source
         if re.search(r"(?:劳动|技能|岗位)竞赛|比武|立功竞赛", text):
             return "劳动竞赛", source
@@ -225,6 +243,7 @@ class Checker:
         self.kind = kind
         self.ref_text = ref_text
         self.issues: List[Dict[str, Any]] = []
+        self.notes: List[str] = []
         self.title = body[0][1] if body else ""
         self.full_text = "\n".join(text for _n, text in body)
         self.rest_text = "\n".join(text for _n, text in body[1:])  # 不含标题
@@ -251,6 +270,15 @@ class Checker:
             "suggestion": suggestion,
             "basis": rule[5],
         })
+
+    def note_truncated(self, rule_id: str, total: int, cap: int) -> None:
+        """超过上限只列前 cap 处，在最后一条和提示里写明另有几处。"""
+        if total <= cap:
+            return
+        hidden = total - cap
+        last = next(i for i in reversed(self.issues) if i["id"] == rule_id)
+        last["message"] += f"（另有 {hidden} 处未列出）"
+        self.notes.append(f"{rule_id} 只列出前 {cap} 处，另有 {hidden} 处未列出，请全文检索后逐处核对。")
 
     # QTN-001 ---------------------------------------------------------------
     def check_bf_elements(self) -> None:
@@ -285,6 +313,13 @@ class Checker:
                 else:
                     self.add("QTN-002", number, shown, "正文出现手机号", "删去，或改写为“138****0000”")
             for match in ADDRESS_RE.finditer(text):
+                near = text[max(0, match.start() - 8):match.end()]
+                if not HOME_ADDR_RE.search(text) and (OFFICE_ADDR_LABEL_RE.search(text)
+                                                      or OFFICE_ADDR_NEAR_RE.search(near)):
+                    self.add("QTN-002", number, match.group(0),
+                             "出现带房间号的地址，请核对是不是工会或单位的来信、办公地址",
+                             "工会受理来信的地址可以写；个人住址删去", level="P1")
+                    continue
                 self.add("QTN-002", number, match.group(0),
                          "正文出现详细住址（楼栋、单元、门牌）", "删去；帮扶公示写到所在部门（车间、科室）即可")
             for match in ADDRESS_LABEL_RE.finditer(text):
@@ -324,19 +359,31 @@ class Checker:
                      "承办部门和办理结果只照用户给的写，没有的标【待补】")
 
     # QTN-005 ---------------------------------------------------------------
+    @staticmethod
+    def _trace_benign(match: "re.Match[str]", sentence: str) -> bool:
+        text = match.group(0)
+        if re.search(r"\d", text) and TRACE_PLAN_RE.search(sentence):
+            return True
+        if re.search(r"等次|被评", text) and TRACE_ENUM_RE.search(sentence):
+            return True
+        return False
+
     def check_trace(self) -> None:
         count = 0
         for number, sentence in self.sentences:
-            match = TRACE_RE.search(sentence)
-            if not match or TRACE_EXEMPT_RE.search(sentence):
+            if TRACE_EXEMPT_RE.search(sentence):
+                continue
+            match = next((m for m in TRACE_RE.finditer(sentence) if not self._trace_benign(m, sentence)), None)
+            if match is None:
+                continue
+            count += 1
+            if count > MAX_PER_RULE:
                 continue
             self.add("QTN-005", number, sentence,
                      f"出现“{match.group(0)}”，像是已开展、已发言、已表决的留痕内容",
                      "方案写将要做什么，记录表只留空栏，由记录人按会上实际情况填写；评议等次由团支部建议、报上级团委批准，"
                      "不预填")
-            count += 1
-            if count >= MAX_PER_RULE:
-                return
+        self.note_truncated("QTN-005", count, MAX_PER_RULE)
 
     # QTN-006 ---------------------------------------------------------------
     def check_numbers(self) -> None:
@@ -352,14 +399,16 @@ class Checker:
                 if token in seen:
                     continue
                 seen.add(token)
-                if token in ref:
+                # 前面不能紧接数字或小数点：“500元”不能被材料里的“1500元”、“5人”不能被“15人”吃掉
+                if re.search(r"(?<![\d.])" + re.escape(token), ref):
+                    continue
+                count += 1
+                if count > MAX_NUM_ISSUES:
                     continue
                 self.add("QTN-006", number, match.group(0),
                          f"“{match.group(0)}”在用户材料里没有找到",
                          "核对来源；金额、标准、人数只用工会和单位给的，找不到出处的改为【待补】")
-                count += 1
-                if count >= MAX_NUM_ISSUES:
-                    return
+        self.note_truncated("QTN-006", count, MAX_NUM_ISSUES)
 
     def run(self) -> None:
         steps = (
@@ -391,7 +440,7 @@ def check_file(path: Path, kind: Optional[str] = None, ref: Optional[Path] = Non
     detected, source = detect_kind(body[0][1], head, kind)
     checker = Checker(body, detected, ref_text)
     checker.run()
-    all_notes = list(notes)
+    all_notes = list(notes) + checker.notes
     if note_line is not None:
         all_notes.append(f"第 {note_line} 行为【起草说明】，其后内容未检查。")
     if detected == "其他":

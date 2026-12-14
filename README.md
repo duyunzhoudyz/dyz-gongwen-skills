@@ -69,7 +69,7 @@ dyz-gongwen-skills 是一套公文写作 Skill，共 26 个（17 个核心 + 5 �
 可核实的证据：
 
 - 规则可溯源：每条格式、标点、数字规则标注条款号，整理在 [shared/rules/](shared/rules/)；机检引擎 13 类检查、41 种文书（[gongwen_lint.py](shared/scripts/gongwen_lint.py)）。
-- 测试：全仓库 3473 项单元测试通过（1 项 Windows 符号链接用例跳过），CI 门禁含校验、测试与零外联审计。
+- 测试：全仓库 3497 项单元测试通过（1 项 Windows 符号链接用例跳过），CI 门禁含校验、测试与零外联审计。
 - 评测：v1.0 全量 372 条用例、2671 项检查，装 skill 通用检查通过率 99.1%，不装 68.7%；与 8 个同类项目同台对比见[效果](#效果)。
 - 离线：信创工具箱只监听 127.0.0.1，不联网、不保存正文；全部离线脚本通过代码级零外联自动审计（`security_audit.py --strict`，每次提交自动拦截任何联网代码）；8 条防线抽测在 deepseek-chat 上双模式 8/8 通过。
 - 局限也写在明处：银河麒麟/统信 UOS 真机验收尚未完成；评测评审是 LLM 不是人工；姓名识别是启发式检查。详见[效果](#效果)与[常见问题](#常见问题)。
@@ -461,7 +461,7 @@ dyz-gongwen-skills/
 │   └── 启动工具箱.sh/.bat/.desktop
 ├── tools/                   # install.py 安装器、build_prompts.py 提示词构建、validate.py 校验、security_audit.py 零外联审计
 ├── evals/                   # bench/ 全量评测、compete/ 同台对比、xinchuang/ 防线抽测、results/ 报告
-├── tests/                   # 单元测试（3473 项）
+├── tests/                   # 单元测试（3497 项）
 ├── examples/                # 6 套端到端实跑示例（A～F）
 ├── docs/                    # 顶层设计、开发规范、评测手册、发布记录
 ├── install.ps1 / install.sh # 一键安装脚本（Windows / macOS / Linux）
@@ -684,7 +684,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 
 1. 轻重分层快路径 + 单文件 HTML 轻排版：1000 字内简单会议/事务/转发通知、批复、复函、签报由 `gongwen-draft` 一步直出；新增纯标准库零外联 [`build_html.py`](skills/gongwen-format/scripts/build_html.py)（经 Chrome 无头打印实测），输出单文件 HTML，支持白头/红头/便签三种版式实时切换、打印自动加 GB/T 9704 单双页页码（便签不加页码，Chrome/Edge 131+）、署名成文日期定位、落款与末段正文不跨页、附件说明三列对齐，顶部工具条打印自动隐藏，一键存 PDF 或复制纯文本/富文本。
 2. 老笔杆子笔力引擎 + 规范用词库 + 300 篇语料校准的文风指纹：新增站位分寸、句子诊所与 6 篇多形态虚构节奏范文（[`shared/style/`](shared/style/)），同步接入核心起草/改稿 skill 与全部五个行业包；新增规范用词规则库 [`normative-terms.md`](shared/rules/normative-terms.md) 与 `term` 机检类（`TRM-001`～`TRM-013` 易混词、停用提法、机构改革旧称，白名单防误伤行业规范词，`--banned` 支持 `## 本单位规范词` 表），机检扩展至 13 类、41 种文书；`gongwen_lint.py --fingerprint` 与 300 篇公开政府公文语料（[`baseline.md`](shared/style/baseline.md)）同口径校验均句长、分文种强制词密度（300 篇真实公文超阈值仅 1.0%）与段落重心。
-3. 国产信创与政务内网全链路适配：面向银河麒麟/统信 UOS + WPS 及禁用自主智能体的内网环境，提供双击即用的本机零联网工具箱（`xinchuang/local_toolbox.py`，仅监听 `127.0.0.1:8765`，不联网，不保存正文）、三档去 Agent 化交付（22 份 ≤4000 字精简版 [`dist/prompts-lite/`](dist/prompts-lite/)、4 套单对话合集 [`dist/prompts-bundles/`](dist/prompts-bundles/)、16 文件 461 片 RAG 知识库与 Dify/FastGPT/MaxKB/扣子导入包 [`dist/rag-kb/`](dist/rag-kb/)）以及 5 套免 Python/免宏空白模板（[`xinchuang/templates/`](xinchuang/templates/)）。全部离线脚本经 `tools/security_audit.py --strict` 零外联 AST 静态审计纳入 CI；8 条防线抽测在 `deepseek-chat` 上 `system` 与 `first-message` 双模式均 8/8 通过（2026-11-22）。当时工具箱提供 7 档行业专检。
+3. 国产信创与政务内网全链路适配：面向银河麒麟/统信 UOS + WPS 及禁用自主智能体的内网环境，提供双击即用的本机零联网工具箱（`xinchuang/local_toolbox.py`，仅监听 `127.0.0.1:8765`，不联网，不保存正文）、三档去 Agent 化交付（26 份 ≤4000 字精简版 [`dist/prompts-lite/`](dist/prompts-lite/)、4 套单对话合集 [`dist/prompts-bundles/`](dist/prompts-bundles/)、16 文件 461 片 RAG 知识库与 Dify/FastGPT/MaxKB/扣子导入包 [`dist/rag-kb/`](dist/rag-kb/)）以及 5 套免 Python/免宏空白模板（[`xinchuang/templates/`](xinchuang/templates/)）。全部离线脚本经 `tools/security_audit.py --strict` 零外联 AST 静态审计纳入 CI；8 条防线抽测在 `deepseek-chat` 上 `system` 与 `first-message` 双模式均 8/8 通过（2026-11-22）。当时工具箱提供 7 档行业专检。
 4. 五个行业包深度升级 + 专用机检全覆盖 + 6 套实跑示例：基层、医院、高校、中小学、国企五包补全高危红线并全量接入笔力引擎与文风指纹；新增高校专用机检 `university_check.py`（11 条规则）、医院 8 类文书标本全覆盖、医院与国企专检补齐患者隐私、编码红线、程序倒置、职工权益等规则、基层迎检内部材料与中小学校内文书专检；新增三套行业端到端示例（[D-中小学评语本地脱敏与还原](examples/D-中小学评语本地脱敏与还原/)、[E-高校活页匿名形式审查](examples/E-高校活页匿名形式审查/)、[F-国企三重一大议题与专检](examples/F-国企三重一大议题与专检/)）。
 
 </details>

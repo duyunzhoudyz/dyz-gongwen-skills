@@ -1,6 +1,6 @@
 > **会议纪要与议题材料（gongwen-minutes）**（提示词版）
 >
-> 版本：1.6.0　成熟度：Stable（稳定版）　全文约 28063 字符
+> 版本：1.6.0　成熟度：Stable（稳定版）　全文约 28091 字符
 >
 > 使用方法：
 > 1. 复制全文，粘贴到对话开头；
@@ -26,7 +26,7 @@
 | 会议通知；根据会议决定起草的请示、函、通知 | gongwen-draft |
 | 会上的讲话稿、主持词、表态发言 | gongwen-speech |
 | 把会议写成新闻稿、政务信息 | gongwen-brief |
-| “三会一课”记录，民主生活会、组织生活会的会议记录和材料 | gongwen-party |
+| “三会一课”记录，民主生活会、组织生活会的会议记录和材料 | gongwen-party（团支部的组织生活会交 gongwen-quntuan） |
 | 把上级文件拆成任务分解表 | gongwen-implement |
 | 巡视巡察、审计整改台账 | gongwen-rectify |
 | 纪要成稿后查标点、格式、提法 | gongwen-review |

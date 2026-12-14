@@ -56,7 +56,7 @@
         表格的列数有变化、含合并单元格的表格行数有变化，或有改动的单元格含多个段落或手动换行；
         要删除的表格行含上述锁定内容或嵌套表格；
         含手动换行的段落行数有变化；整段删除的段落带分节符；
-        --keep-existing 时：已有他人修订的段落、表格行有改动（见下）。
+        --keep-existing 时：已有他人修订的段落、表格行有改动，表格属性或列宽带他人格式修订的表格有改动（见下）。
     修订人默认写“改稿助手”，不读取系统用户名；修订时间默认取当前 UTC 时间，--date none 时不写时间。
 
 事实守卫：默认对每处改动用 fact_diff.py 比较改动前后的数字、日期、书名号和引号内容、发文字号、【待补】标记，
@@ -71,10 +71,16 @@ Word 批注（word/comments.xml），批注人同 --author，内容如“疑似�
 并在 [Content_Types].xml 补 Override、在 word/_rels/document.xml.rels 补关系（只追加，原有内容逐字不动）。
 
 与已有修订共存（--keep-existing，1.2.0 起，默认关闭）：
-    默认情况下原稿正文含修订（w:ins、w:del、w:moveFrom、w:moveTo）时退出码 3。加 --keep-existing 后：
+    “已有修订”包括文字修订（w:ins、w:del、w:moveFrom、w:moveTo）和格式修订等其他修订元素（w:rPrChange、
+    w:pPrChange、w:sectPrChange、w:tblPrChange、w:trPrChange、w:tcPrChange、w:tblGridChange、w:tblPrExChange、
+    w:numberingChange、w:cellIns、w:cellDel、w:cellMerge、w:customXml*Range*）。
+    默认情况下原稿正文含已有修订时退出码 3（只含格式修订的也一样）。加 --keep-existing 后：
     以“接受原有全部修订后的正文”作为比对基准；含原有修订的段落（moveFrom、moveTo 所在段一律算）、
     表格行不写新修订，原有修订原样保留，该段（行）在改稿中有变化的列入“未写入”，原因写“该段已有他人修订，未叠加”；
     段落符带原有删除标记、接受后与下一段连成一段的，几段合起来算一段；
+    表格属性或列宽带格式修订（w:tblPrChange、w:tblGridChange）的表格，有改动时整表不写，原因写“该表格已有他人格式修订”；
+    正文末尾分节属性上的格式修订（w:sectPrChange）不属于任何段落，本脚本不改动它，只原样保留、计数并自检；
+    新增段落、表格行沿用邻近属性时去掉其中的全部修订标记，不复制他人的修订；
     不含原有修订的段落、表格行照常写新修订。新修订的编号（w:id）不与原有修订、批注、书签以及页眉页脚等部件中的编号冲突。
 
 统计口径（报告“统计”一节与 JSON summary）：
@@ -84,13 +90,13 @@ Word 批注（word/comments.xml），批注人同 --author，内容如“疑似�
         Word、WPS 审阅窗格按此逐条列出；一处删除跨批注锚点、跨不同格式的 run 时会拆成多个元素，所以通常多于改动处数；
     revisions = insertions + deletions：沿用 1.0.0 的口径（同一处先删后增算两处），保留以兼容旧调用方；
     rows_inserted、rows_deleted：整行新增、整行删除的表格行数；
-    existing_revisions_kept：原稿中原有的修订元素数（w:ins、w:del、w:moveFrom、w:moveTo，含段落符、表格行上的），
-        均原样保留；不加 --keep-existing 时为 0。JSON 顶层 keep_existing 记录是否用了该参数。
+    existing_revisions_kept：原稿中原有的修订元素数（w:ins、w:del、w:moveFrom、w:moveTo，含段落符、表格行上的，
+        以及上面列出的格式修订等元素，一个元素算一个），均原样保留；不加 --keep-existing 时为 0。JSON 顶层 keep_existing 记录是否用了该参数。
 
 回放自检：写出文件前，对生成的正文做以下回放，任何一项不通过都不输出文件：
     “全部接受”应等于改后正文（未写入的部分按比对基准计）；
     “只拒绝本次写入的修订”（按本次分配的 w:id 判断，原有修订保持原状）应与原稿逐字一致，
-        包括段落、表格行、单元格的划分以及原有修订的位置、编号和修订人；原有修订元素逐个与原稿相同；
+        包括段落、表格行、单元格的划分以及原有修订的位置、编号和修订人；原有修订元素（含格式修订）逐个与原稿相同；
     “全部拒绝”应等于原稿全部拒绝后的正文。
 
 退出码：0 成功；1 使用 --strict 且存在疑似改动事实（文件照常输出）；
@@ -167,6 +173,18 @@ W_CRS, W_CRE, W_CREF = (W + t for t in ("commentRangeStart", "commentRangeEnd", 
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 MC_NS = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 REVISION_TAGS = frozenset((W_INS, W_DEL, W_MOVE_FROM, W_MOVE_TO))
+# 格式修订（属性变更）、单元格修订与自定义 XML 标记修订（ISO/IEC 29500-1 17.13.5，numberingChange 为过渡版元素）：
+# 不改变文字，回放口径不受影响，但与 REVISION_TAGS 一起算作“已有修订”——
+# 不加 --keep-existing 时退出码 3；加时所在段落、表格行锁定，自检逐个比较，计入 existing_revisions_kept
+FORMAT_REVISION_TAGS = frozenset(W + t for t in (
+    "rPrChange", "pPrChange", "sectPrChange", "tblPrChange", "trPrChange", "tcPrChange", "tblGridChange",
+    "tblPrExChange", "numberingChange", "cellIns", "cellDel", "cellMerge",
+    "customXmlInsRangeStart", "customXmlInsRangeEnd", "customXmlDelRangeStart", "customXmlDelRangeEnd",
+    "customXmlMoveFromRangeStart", "customXmlMoveFromRangeEnd", "customXmlMoveToRangeStart",
+    "customXmlMoveToRangeEnd"))
+EXISTING_REVISION_TAGS = REVISION_TAGS | FORMAT_REVISION_TAGS
+# 表格级格式修订（w:tblPr、w:tblGrid 下）：不属于任何一行，表格有改动时整表不写
+TABLE_CHANGE_TAGS = frozenset((W + "tblPrChange", W + "tblGridChange"))
 # 段落含下列内容且有改动时不写修订（按先后顺序取第一个命中的原因）
 LOCK_RULES = (
     ("含域代码", frozenset(W + t for t in ("fldChar", "instrText", "fldSimple"))),
@@ -179,6 +197,7 @@ REASON_COLS = "表格列数有变化，该表未写修订"
 REASON_EXISTING = "该段已有他人修订，未叠加"
 REASON_EXISTING_ROW = "该表格行已有他人修订，未叠加"
 REASON_EXISTING_MARK = "插入位置紧挨他人删除的段落符，未写入"
+REASON_EXISTING_TABLE = "该表格已有他人格式修订（表格属性或列宽），该表未写修订"
 REASON_ROW_NESTED = "要删除的表格行含嵌套表格，未写入"
 REASON_INTERLEAVE = "表格新增的行与新增段落交错，该表未写修订"
 REASON_CELL = "有改动的单元格含多个段落或手动换行，该表未写修订"
@@ -559,8 +578,9 @@ def row_mark(row: ET.Element, tag: str) -> bool:
 
 
 def has_revision(element: ET.Element) -> bool:
-    """元素（段落、表格行）内是否有修订元素（w:ins、w:del、w:moveFrom、w:moveTo，含段落符、表格行上的）。"""
-    return any(el.tag in REVISION_TAGS for el in element.iter())
+    """元素（段落、表格行）内是否有已有修订元素：w:ins、w:del、w:moveFrom、w:moveTo（含段落符、表格行上的），
+    以及 w:rPrChange、w:pPrChange、w:trPrChange、w:tcPrChange、w:cellIns 等格式修订（见 EXISTING_REVISION_TAGS）。"""
+    return any(el.tag in EXISTING_REVISION_TAGS for el in element.iter())
 
 
 def cell_text(cell: ET.Element, view: str = "reject") -> str:
@@ -796,7 +816,8 @@ class Para:
 
 class Table:
     """正文中的一个表格。texts 按比对基准（接受原有修订后）取各格文字；
-    existing[r] 为真表示第 r 行有原有修订；merged 为真表示表格含合并单元格。"""
+    existing[r] 为真表示第 r 行有原有修订；changed 为真表示表格属性、列宽上有原有格式修订；
+    merged 为真表示表格含合并单元格。"""
 
     def __init__(self, elem: ET.Element, parent: ET.Element, number: int) -> None:
         self.elem = elem
@@ -806,6 +827,9 @@ class Table:
         self.cells = [[c for c in r if c.tag == W_TC] for r in self.rows]
         self.texts = [[cell_text(c, "accept") for c in cells] for cells in self.cells]
         self.existing = [has_revision(r) for r in self.rows]
+        # 表格级格式修订（w:tblPrChange、w:tblGridChange）：表格有改动时整表不写（见 revise_tree）
+        self.changed = any(el.tag in TABLE_CHANGE_TAGS for child in elem if child.tag in (W + "tblPr", W + "tblGrid")
+                           for el in child.iter())
         self.merged = any(el.tag in (W + "vMerge", W + "hMerge")
                           or (el.tag == W + "gridSpan" and el.get(W + "val") not in (None, "1"))
                           for el in elem.iter())
@@ -916,15 +940,22 @@ class Context:
         return attrs
 
 
+def strip_revisions(element: Optional[ET.Element]) -> Optional[ET.Element]:
+    """就地去掉元素内部（各层子元素）的全部修订标记（EXISTING_REVISION_TAGS，含格式修订），返回该元素。
+    只用于新建内容时拷贝来的属性，避免把他人的修订复制一份。"""
+    if element is not None:
+        for parent in list(element.iter()):
+            for child in list(parent):
+                if child.tag in EXISTING_REVISION_TAGS:
+                    parent.remove(child)
+    return element
+
+
 def clean_rpr(rpr: Optional[ET.Element]) -> Optional[ET.Element]:
-    """深拷贝字符属性，去掉其中的修订标记。"""
+    """深拷贝字符属性，去掉其中的修订标记（含 w:rPrChange）。"""
     if rpr is None:
         return None
-    rpr = copy.deepcopy(rpr)
-    for child in list(rpr):
-        if child.tag in REVISION_TAGS or child.tag == W_RPR_CHANGE:
-            rpr.remove(child)
-    return rpr
+    return strip_revisions(copy.deepcopy(rpr))
 
 
 def make_run(rpr: Optional[ET.Element], text: str) -> ET.Element:
@@ -1152,13 +1183,9 @@ class RowTemplate:
 
     def __init__(self, row: ET.Element, cells: Sequence[ET.Element]) -> None:
         prex = row.find(W_TBLPREX)
-        self.prex = copy.deepcopy(prex) if prex is not None else None
+        self.prex = strip_revisions(copy.deepcopy(prex)) if prex is not None else None
         trpr = row.find(W_TRPR)
-        self.trpr = copy.deepcopy(trpr) if trpr is not None else None
-        if self.trpr is not None:
-            for child in list(self.trpr):
-                if child.tag in REVISION_TAGS or child.tag == W_TRPR_CHANGE:
-                    self.trpr.remove(child)
+        self.trpr = strip_revisions(copy.deepcopy(trpr)) if trpr is not None else None
         self.cells: List[tuple] = []
         for cell in cells:
             tcpr = cell.find(W_TCPR)
@@ -1167,6 +1194,7 @@ class RowTemplate:
                 for child in list(tcpr):
                     if child.tag in TCPR_DROP:
                         tcpr.remove(child)
+                strip_revisions(tcpr)
             first = cell.find(W_P)
             ppr = copy_ppr(first) if first is not None else None
             rpr = first_run_rpr(first) if first is not None else None
@@ -1252,14 +1280,9 @@ def copy_ppr(template: ET.Element) -> Optional[ET.Element]:
         return None
     ppr = copy.deepcopy(ppr)
     for child in list(ppr):
-        if child.tag in (W_SECTPR, W_PPR_CHANGE):
+        if child.tag == W_SECTPR:
             ppr.remove(child)
-    mark = ppr.find(W_RPR)
-    if mark is not None:
-        for child in list(mark):
-            if child.tag in REVISION_TAGS or child.tag == W_RPR_CHANGE:
-                mark.remove(child)
-    return ppr
+    return strip_revisions(ppr)  # pPrChange、段落符上的 ins/del/rPrChange、numberingChange 等
 
 
 def new_paragraph(text: str, template: Optional[ET.Element], ctx: Context) -> ET.Element:
@@ -1553,7 +1576,7 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
     body = root.find(W_BODY)
     if body is None:
         raise UnsupportedError("word/document.xml 中没有正文（w:body），结构异常")
-    existing_kept = sum(1 for el in root.iter() if el.tag in REVISION_TAGS)
+    existing_kept = sum(1 for el in root.iter() if el.tag in EXISTING_REVISION_TAGS)
     a_lines = build_model(body)
     split_ok = [single_line_para(line) for line in a_lines]
     merge_ok = [False] * len(a_lines)
@@ -1634,6 +1657,10 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
                 reasons[i] = value
             else:
                 row_plans[i] = value
+    for i, op in enumerate(ops):  # 表格属性、列宽上有原有格式修订：有改动（含整行增删）时整表不写
+        table = op.tbl if op.kind == "insert" else (a_lines[op.a].table if op.a is not None else None)
+        if op.kind != "equal" and table is not None and table.changed:
+            drop_table(table, REASON_EXISTING_TABLE)
     for table in reshaped.values():
         if table.merged:
             drop_table(table, REASON_MERGED)
@@ -2286,8 +2313,10 @@ def first_difference(expected: Sequence[str], actual: Sequence[str]) -> str:
 
 
 def existing_revisions(root: ET.Element, mine: frozenset) -> List[bytes]:
-    """原有修订元素（不是本次写入的）逐个序列化，排好序，用于比较是否原样保留。"""
-    return sorted(ET.tostring(el) for el in root.iter() if el.tag in REVISION_TAGS and el.get(W_ID) not in mine)
+    """原有修订元素（不是本次写入的，含格式修订，见 EXISTING_REVISION_TAGS）逐个序列化，排好序，
+    用于比较是否原样保留。"""
+    return sorted(ET.tostring(el) for el in root.iter()
+                  if el.tag in EXISTING_REVISION_TAGS and el.get(W_ID) not in mine)
 
 
 def self_check(document: bytes, expected_accept: Sequence[str], expected_reject: Sequence[str],
@@ -2366,8 +2395,8 @@ def revise(original: Path, revised: Path, output: Optional[Path] = None, author:
         raise UnsupportedError("word/document.xml 结构异常（%s）" % exc)
     if root.tag != W_DOCUMENT:
         raise UnsupportedError("word/document.xml 的根元素不是 w:document，结构异常")
-    if not keep_existing and any(el.tag in REVISION_TAGS for el in root.iter()):
-        raise UnsupportedError("原稿已含修订痕迹（w:ins、w:del 等），请先在 Word 中接受或拒绝全部修订后再运行，"
+    if not keep_existing and any(el.tag in EXISTING_REVISION_TAGS for el in root.iter()):
+        raise UnsupportedError("原稿已含修订痕迹（w:ins、w:del 或格式修订 w:rPrChange 等），请先在 Word 中接受或拒绝全部修订后再运行，"
                                "或加 --keep-existing 保留原有修订、只在没有修订的段落写新修订")
     original_root = parse_xml(data)
     expected_reject = replay_lines(original_root, "reject")
