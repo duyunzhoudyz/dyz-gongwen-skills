@@ -274,3 +274,26 @@ class CliTest(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Review15Test(Base):
+    """v1.5.0 独立评审的回归用例。"""
+
+    def test_occupation_plus_name_injured_hits(self):
+        for text, level in (("关于二车间事故的快报\n二车间作业人员王建国被设备挤伤，已送医院救治。\n", "P0"),
+                            ("关于装配车间事故的快报\n装配工李红梅受伤，送往县医院。\n", None)):
+            with self.subTest(text=text):
+                issues = [i for i in self.check(text)["issues"] if i["id"] == "WKS-006"]
+                self.assertTrue(issues)
+                if level:
+                    self.assertIn(level, {i["level"] for i in issues})
+
+    def test_no_name_no_hit(self):
+        text = "关于事故的快报\n1名作业人员被设备挤伤，伤员情况稳定，已送医。\n"
+        self.assertNotIn("WKS-006", self.ids(text))
+
+    def test_injury_words_count_as_casualty_element(self):
+        text = ("某厂二车间生产安全事故信息快报\n事故发生单位：某厂二车间。\n发生时间：10时20分，地点：冲压线现场。\n"
+                "伤者已送医，挤伤部位为左手。直接经济损失：【待补：直接经济损失】。已采取措施：停止作业。\n")
+        messages = " ".join(i["message"] for i in self.check(text)["issues"] if i["id"] == "WKS-001")
+        self.assertNotIn("伤亡", messages)

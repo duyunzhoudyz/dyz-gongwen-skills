@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 KINDS = ("现实表现", "先进事迹", "考核总结", "考核评语", "任前公示", "招聘公告", "考察材料", "其他")
 LEVELS = ("P0", "P1", "P2")
 ALL = "全部"
@@ -104,6 +104,11 @@ SENSITIVE_RE = re.compile(
     r"病史|病情|确诊|罹患|身患|患有|癌症?(?!变)|肿瘤|抑郁|精神(?:疾病|障碍|病)|传染病|艾滋|残疾等级|"
     r"婚姻状况|离异|离婚|宗教信仰|信仰[^，。；\n]{0,4}?教")
 CONTACT_LINE_RE = re.compile(r"联系人|联系电话|联系方式|咨询电话|监督电话|受理电话|举报电话|电话[:：]")
+# 单位办公地址的语境：公示、公告本来就要写来信、咨询地址，带房间号的只提示核对，不按家庭住址报 P0。
+OFFICE_ADDR_RE = re.compile(r"地址|来信|来访|咨询|受理|报名地点|办公|局|部|委|办公室|中心|机关|单位|公司|学校|医院")
+HOME_ADDR_RE = re.compile(r"家庭|户籍|现住|居住|家住|住在|住址")
+# 固定日期的法定节假日（春节、清明、端午、中秋按农历，不在此列，提示语里一并提醒）
+FIXED_HOLIDAYS = ((1, 1), (5, 1), (5, 2), (5, 3), (10, 1), (10, 2), (10, 3))
 # PSN-005
 _HONOR_AFTER = r"(?![一-鿿]{0,2}(?:党员|干部|教师|工作者|员工|个人|集体|标兵|班主任|辅导员))"
 GRADE_RE = re.compile(
@@ -201,6 +206,24 @@ def cn_to_int(text: str) -> Optional[int]:
     return CN_DIGITS.get(text)
 
 
+def mask_excerpt(text: str) -> str:
+    """摘录里的身份证号、手机号一律打码，避免从报告里泄露。"""
+    text = IDCARD_RE.sub(lambda m: m.group(0)[:6] + "************", text)
+    return MOBILE_RE.sub(lambda m: m.group(0)[:3] + "****" + m.group(0)[7:], text)
+
+
+def has_fixed_holiday(start: datetime.date, end: datetime.date) -> bool:
+    """起止区间是否含元旦、劳动节、国庆等固定日期的法定节假日。"""
+    if end < start:
+        return False
+    day = start
+    while day <= end:
+        if (day.month, day.day) in FIXED_HOLIDAYS and day.weekday() < 5:
+            return True
+        day += datetime.timedelta(days=1)
+    return False
+
+
 def weekdays_between(start: datetime.date, end: datetime.date) -> int:
     """起止两天都算在内的周一至周五天数（不扣法定节假日，不加调休上班日）。"""
     if end < start:
@@ -218,7 +241,7 @@ def detect_kind(title: str, head: str, explicit: Optional[str]) -> Tuple[str, st
     if explicit:
         return explicit, "参数"
     for text, source in ((title, "标题推断"), (head, "开头推断")):
-        if re.search(r"任前公示|任职前公示|干部[^。\n]{0,10}公示|拟(?:提拔|任用|任职)[^。\n]{0,12}公示", text):
+        if re.search(r"任前公示|任职前的?公示|同志[^。\n]{0,6}任职[^。\n]{0,4}公示|干部[^。\n]{0,10}公示|拟(?:提拔|任用|任职)[^。\n]{0,12}公示", text):
             return "任前公示", source
         if re.search(r"招聘[^。\n]{0,10}(?:公告|简章|启事)|公开招聘", text):
             return "招聘公告", source
@@ -265,7 +288,7 @@ class Checker:
             "level": level or rule[1],
             "category": rule[2],
             "line": line,
-            "excerpt": excerpt[:60],
+            "excerpt": mask_excerpt(excerpt)[:60],
             "message": message,
             "suggestion": suggestion,
             "basis": rule[5],
@@ -330,6 +353,11 @@ class Checker:
                          f"按周一至周五计算，这段公示期只有 {count} 个工作日",
                          "公示期不少于五个工作日；本脚本没有扣除法定节假日，也没有计入调休上班日，请按当年放假安排再核一遍")
                 return
+            if has_fixed_holiday(*span):
+                self.add("PSN-002", self.line_of(match.group(0)), match.group(0),
+                         "公示期含元旦、劳动节或国庆假期，扣除节假日后可能不足五个工作日",
+                         "按当年国务院办公厅放假安排核对工作日数；春节、清明、端午、中秋本脚本不识别，同样请人工核")
+                return
 
     # PSN-003 ---------------------------------------------------------------
     def check_votes(self) -> None:
@@ -361,6 +389,11 @@ class Checker:
                 else:
                     self.add("PSN-004", number, shown, "正文出现手机号", "删去，或改写为“138****0000”")
             for match in ADDRESS_RE.finditer(text):
+                if OFFICE_ADDR_RE.search(text) and not HOME_ADDR_RE.search(text):
+                    self.add("PSN-004", number, match.group(0),
+                             "出现带房间号的地址，请核对是不是单位办公地址",
+                             "单位的来信、咨询地址可以写；个人住址删去", level="P1")
+                    continue
                 self.add("PSN-004", number, match.group(0),
                          "正文出现详细住址（楼栋、单元、门牌）", "删去；确需写的只写到县（市、区）")
             for match in ADDRESS_LABEL_RE.finditer(text):

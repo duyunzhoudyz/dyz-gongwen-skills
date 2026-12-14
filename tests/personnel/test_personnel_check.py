@@ -332,3 +332,34 @@ class CliTest(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Review15Test(Base):
+    """v1.5.0 独立评审的回归用例。"""
+
+    def test_office_address_with_room_is_p1_not_p0(self):
+        text = "关于某某同志任职前的公示\n公示期为2026年12月14日至12月18日。\n来信地址：某县人民路8号县委组织部302室。\n"
+        issues = [i for i in self.check(text)["issues"] if i["id"] == "PSN-004"]
+        self.assertTrue(issues)
+        self.assertEqual({i["level"] for i in issues}, {"P1"})
+
+    def test_home_address_still_p0(self):
+        text = "某某同志现实表现材料\n家庭住址：某市人民路8号3单元201室。\n"
+        levels = {i["level"] for i in self.check(text)["issues"] if i["id"] == "PSN-004"}
+        self.assertIn("P0", levels)
+
+    def test_title_with_de_detected_and_holiday_hint(self):
+        text = "关于某某同志任职前的公示\n公示期为2026年12月29日至2027年1月4日。\n受理电话：0851-1234567。\n"
+        result = self.check(text)
+        self.assertEqual(result["kind"], "任前公示")
+        self.assertTrue(any(i["id"] == "PSN-002" and "节假日" in i["message"] for i in result["issues"]))
+
+    def test_no_holiday_no_hint(self):
+        text = "关于某某同志任职前的公示\n公示期为2026年12月14日至12月18日。\n受理电话：0851-1234567。\n"
+        self.assertNotIn("PSN-002", self.ids(text))
+
+    def test_excerpts_mask_id_and_mobile(self):
+        text = "先进事迹\n民主测评得票率95%，身份证号520102199001011234，手机13800001111。\n"
+        for issue in self.check(text)["issues"]:
+            self.assertNotIn("520102199001011234", issue["excerpt"])
+            self.assertNotIn("13800001111", issue["excerpt"])
