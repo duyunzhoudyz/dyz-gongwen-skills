@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "中文公文写作 Skills 集合：懂规矩、懂单位、懂角色，不编造、守保密、帮你做减法。",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "plugins": [
     {
@@ -74,6 +74,20 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/gongwen-reply"]
+    },
+    {
+      "name": "gongwen-worksite",
+      "description": "专项包·国企一线安全：生产安全事故信息快报与续报、隐患排查治理台账与销号报告、安全检查通报，培训和班前会记录只给空白表。需先安装 gongwen。",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/gongwen-worksite"]
+    },
+    {
+      "name": "gongwen-personnel",
+      "description": "专项包·组织人事外围：干部现实表现材料、先进事迹材料、年度考核总结与评语、任职前公示、公开招聘公告，考察材料只给结构卡。需先安装 gongwen。",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/gongwen-personnel"]
     }
   ]
 }

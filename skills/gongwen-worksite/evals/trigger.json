@@ -1,0 +1,22 @@
+[
+  {"query": "项目部出了个高处坠落，人送医院了，帮我写事故快报报公司", "should_trigger": true},
+  {"query": "昨天报了快报，今天伤员转院了，帮我写个续报", "should_trigger": true},
+  {"query": "车间这周查出来的隐患帮我整理成隐患排查治理台账", "should_trigger": true},
+  {"query": "这条隐患整改完了，帮我写个整改销号报告", "should_trigger": true},
+  {"query": "帮我出一张安全培训记录表，带填写说明", "should_trigger": true},
+  {"query": "明天吊装作业，帮我写几条班前讲话要点再出个班前会记录表", "should_trigger": true},
+  {"query": "车间这次安全检查发现几个问题，帮我写个检查情况通报发给各班组", "should_trigger": true},
+  {"query": "帮我审一下这份事故快报，看看要素齐不齐、有没有写原因责任", "should_trigger": true},
+  {"query": "伤亡人数变了，要补报，帮我写一下", "should_trigger": true},
+  {"query": "隐患台账要贴公示栏，帮我把伤者名字去掉改成能贴的版本", "should_trigger": true},
+  {"query": "帮我写本季度经营分析报告，给总经理办公会用", "should_trigger": false},
+  {"query": "下周董事会要审议安全投入的议案，帮我起草议案", "should_trigger": false},
+  {"query": "集团巡察反馈了安全方面的问题，帮我写整改方案和整改台账", "should_trigger": false},
+  {"query": "帮我写今年公司安全生产工作总结", "should_trigger": false},
+  {"query": "安委会开完了，帮我把录音转写稿整理成会议纪要", "should_trigger": false},
+  {"query": "安全生产月启动仪式上领导要讲话，帮我写讲话稿", "should_trigger": false},
+  {"query": "事故调查组要出调查报告，帮我把事故原因和责任认定写出来", "should_trigger": false},
+  {"query": "我们是上市公司，帮我写一份安全事故的临时公告", "should_trigger": false},
+  {"query": "帮我编一份完整的生产安全事故综合应急预案", "should_trigger": false},
+  {"query": "帮我把这份事故快报排成标准公文格式的Word", "should_trigger": false}
+]

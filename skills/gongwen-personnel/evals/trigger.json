@@ -1,0 +1,22 @@
+[
+  {"query": "县委组织部要我们出一份干部现实表现材料，帮我写一下", "should_trigger": true},
+  {"query": "局里推荐一个同志评优秀共产党员，帮我写先进事迹，简要版和详细版", "should_trigger": true},
+  {"query": "社区要报先进集体，帮我写集体事迹材料", "should_trigger": true},
+  {"query": "年度考核登记表的个人总结怎么写，我是公务员", "should_trigger": true},
+  {"query": "主任让我给科里几个人拟年度考核评语", "should_trigger": true},
+  {"query": "常委会定了两个拟提拔人选，帮我出任前公示", "should_trigger": true},
+  {"query": "医院要公开招聘护士，帮我写招聘公告", "should_trigger": true},
+  {"query": "第一次参加考察组，考察材料分几部分、各写什么", "should_trigger": true},
+  {"query": "帮我核一下这份任前公示，公示期和受理电话有没有问题", "should_trigger": true},
+  {"query": "事业单位年度考核个人总结，档次和等次到底用哪个", "should_trigger": true},
+  {"query": "年底局长要写述职述责述廉报告，帮我写", "should_trigger": false},
+  {"query": "支部开组织生活会，帮我写党员民主评议的对照检查发言", "should_trigger": false},
+  {"query": "表彰大会上领导要讲话，帮我写个表彰讲话稿", "should_trigger": false},
+  {"query": "帮我写一份表彰先进集体和先进个人的通报", "should_trigger": false},
+  {"query": "帮我起草一份干部任免通知", "should_trigger": false},
+  {"query": "把今年单位的年度工作总结写一下", "should_trigger": false},
+  {"query": "帮我整理考察谈话记录，谈话对象有十几个人", "should_trigger": false},
+  {"query": "给优秀教师写一篇宣传报道的新闻稿发公众号", "should_trigger": false},
+  {"query": "董事会要审议高管聘任议案，帮我写议案材料", "should_trigger": false},
+  {"query": "帮我把这份招聘公告排成标准格式的Word", "should_trigger": false}
+]

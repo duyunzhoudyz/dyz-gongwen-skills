@@ -6,7 +6,7 @@
 
 # 公文 Skills · dyz-gongwen-skills
 
-给机关、学校、企事业单位写材料的 23 个 AI Skill：事实只用你给的素材，格式按 GB/T 9704 国标，13 类机检规则把关，涉密内容先停手提醒。支持 7 种 Agent 工具、网页大模型提示词版，以及政务内网离线使用。
+给机关、学校、企事业单位写材料的 25 个 AI Skill：事实只用你给的素材，格式按 GB/T 9704 国标，13 类机检规则把关，涉密内容先停手提醒。支持 7 种 Agent 工具、网页大模型提示词版，以及政务内网离线使用。
 
 作者：[duyunzhoudyz](https://github.com/duyunzhoudyz) · 个人与非商业免费，商业使用需授权；转载和再分发请保留本署名。
 
@@ -15,8 +15,8 @@
 [![GitHub stars](https://img.shields.io/github/stars/duyunzhoudyz/dyz-gongwen-skills?style=flat&logo=github&label=Stars)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/stargazers)
 [![CI](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml)
 [![License: PolyForm NC](https://img.shields.io/badge/License-PolyForm%20NC%201.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.4.0-orange)](CHANGELOG.md)
-[![Skills](https://img.shields.io/badge/skills-23-brightgreen)](#技能地图)
+[![Version](https://img.shields.io/badge/version-1.5.0-orange)](CHANGELOG.md)
+[![Skills](https://img.shields.io/badge/skills-25-brightgreen)](#技能地图)
 [![Platforms](https://img.shields.io/badge/platforms-7%20Agent%20tools%20%7C%20web%20LLM%20%7C%20intranet-lightgrey)](#快速开始)
 
 [快速开始](#快速开始) · [信创内网](#信创与政务内网离线使用) · [技能地图](#技能地图) · [直接这样说](#直接这样说) · [效果](#效果) · [常见问题](#常见问题) · [关注与交流](#关注与交流)
@@ -52,7 +52,7 @@
 
 ## 这是什么，和直接让 AI 写有什么不同
 
-dyz-gongwen-skills 是一套公文写作 Skill，共 23 个（17 个核心 + 5 个行业包 + 1 个专项包）。装进 Claude Code、Codex、Cursor 等 Agent 工具后，你用日常话提需求，它按文种和单位规矩起草、改稿、核稿、排版；没有这些工具的，把提示词贴进 DeepSeek、豆包、Kimi 等网页大模型或单位内网模型也能用。
+dyz-gongwen-skills 是一套公文写作 Skill，共 25 个（17 个核心 + 5 个行业包 + 3 个专项包）。装进 Claude Code、Codex、Cursor 等 Agent 工具后，你用日常话提需求，它按文种和单位规矩起草、改稿、核稿、排版；没有这些工具的，把提示词贴进 DeepSeek、豆包、Kimi 等网页大模型或单位内网模型也能用。
 
 和直接让 AI 写的区别：
 
@@ -64,12 +64,12 @@ dyz-gongwen-skills 是一套公文写作 Skill，共 23 个（17 个核心 + 5 �
 | 态度 | 模棱两可（动辄“可能”“建议考虑”）、加免责声明 | 措辞按上行、平行、下行分层明确；需核实事项放到正文外的起草说明，正文干净 |
 | 保密 | 无拦截 | 密级标识、“内部资料”“工作秘密”字样先停手提醒；提示词版与离线包可在内网使用 |
 | 轻重 | 一刀切 | 1000 字内轻快件一步直出；标准件先跑机检，超标才加跑润色核稿；重型件八关深审 |
-| 单位差异 | 通用模板 | 7 类单位画像、5 种角色模式、5 个行业包与机关办理答复专项包，各配专用机检（医院 42 条、国企 40 项、中小学 39 条、高校 12 条、办理答复 12 条等） |
+| 单位差异 | 通用模板 | 7 类单位画像、5 种角色模式、5 个行业包与 3 个专项包（机关办理答复、国企一线安全、组织人事外围），各配专用机检（医院 42 条、国企 40 项、中小学 39 条、高校 12 条、办理答复 12 条、组织人事 8 条、一线安全 6 条等） |
 
 可核实的证据：
 
 - 规则可溯源：每条格式、标点、数字规则标注条款号，整理在 [shared/rules/](shared/rules/)；机检引擎 13 类检查、41 种文书（[gongwen_lint.py](shared/scripts/gongwen_lint.py)）。
-- 测试：全仓库 3317 项单元测试通过（1 项 Windows 符号链接用例跳过），CI 门禁含校验、测试与零外联审计。
+- 测试：全仓库 3417 项单元测试通过（1 项 Windows 符号链接用例跳过），CI 门禁含校验、测试与零外联审计。
 - 评测：v1.0 全量 372 条用例、2671 项检查，装 skill 通用检查通过率 99.1%，不装 68.7%；与 8 个同类项目同台对比见[效果](#效果)。
 - 离线：信创工具箱只监听 127.0.0.1，不联网、不保存正文；全部离线脚本通过代码级零外联自动审计（`security_audit.py --strict`，每次提交自动拦截任何联网代码）；8 条防线抽测在 deepseek-chat 上双模式 8/8 通过。
 - 局限也写在明处：银河麒麟/统信 UOS 真机验收尚未完成；评测评审是 LLM 不是人工；姓名识别是启发式检查。详见[效果](#效果)与[常见问题](#常见问题)。
@@ -82,7 +82,7 @@ dyz-gongwen-skills 是一套公文写作 Skill，共 23 个（17 个核心 + 5 �
 
 ### 30 秒按轻重选用法
 
-不用先记 23 个 skill 的名字，按手头材料对号入座：
+不用先记 25 个 skill 的名字，按手头材料对号入座：
 
 | 手头要办的事 | 最省事的用法 |
 |---|---|
@@ -113,7 +113,7 @@ Trae、CodeBuddy 的 skills 目录路径尚未完全核实，一键脚本提供�
 
 ### 方式一：一键安装脚本（Windows、macOS、Linux）
 
-> 国内下载提示：有 Git 的直接复制下方整段命令；没装 Git 或克隆较慢的，打开 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.4.0.zip`（或点本页上方绿色 Code → Download ZIP），解压后在文件夹里执行安装命令。
+> 国内下载提示：有 Git 的直接复制下方整段命令；没装 Git 或克隆较慢的，打开 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.5.0.zip`（或点本页上方绿色 Code → Download ZIP），解压后在文件夹里执行安装命令。
 
 Windows（在解压后的文件夹地址栏输入 `powershell` 回车，整段粘贴）：
 
@@ -162,8 +162,8 @@ npx skills add duyunzhoudyz/dyz-gongwen-skills
 | 你的对话场景 | 复制哪个目录 | 说明 |
 |---|---|---|
 | 一个对话走完起草、去腔、核稿 | [dist/prompts-bundles/](dist/prompts-bundles/) | 4 套单对话合集（法定公文 / 综合材料 / 核稿润色 / 落实整改），不用来回切对话 |
-| 内网模型系统提示词框有字数限制（4K～8K） | [dist/prompts-lite/](dist/prompts-lite/) | 23 份手写精修精简版，每份 ≤4000 字 |
-| 需要单技能完整规则与条款细节 | [dist/prompts/](dist/prompts/) | 23 份完整提示词（每份约 2 万～2.9 万字符），第一次从 `gongwen.md` 开始；换站时粘贴对话给出的交接卡 |
+| 内网模型系统提示词框有字数限制（4K～8K） | [dist/prompts-lite/](dist/prompts-lite/) | 25 份手写精修精简版，每份 ≤4000 字 |
+| 需要单技能完整规则与条款细节 | [dist/prompts/](dist/prompts/) | 25 份完整提示词（每份约 2 万～2.9 万字符），第一次从 `gongwen.md` 开始；换站时粘贴对话给出的交接卡 |
 
 ### 方式五：让 Agent 自己装
 
@@ -171,13 +171,13 @@ npx skills add duyunzhoudyz/dyz-gongwen-skills
 
 ```text
 请把 https://github.com/duyunzhoudyz/dyz-gongwen-skills 中 skills/ 目录下的核心 skill 安装到你的 skills 目录。
-其中 gongwen-grassroots、gongwen-hospital、gongwen-university、gongwen-k12、gongwen-soe 是行业包，gongwen-reply 是专项包，
+其中 gongwen-grassroots、gongwen-hospital、gongwen-university、gongwen-k12、gongwen-soe 是行业包，gongwen-reply、gongwen-worksite、gongwen-personnel 是专项包，
 只装我需要的 gongwen-hospital。装好后告诉我有哪些可用。
 ```
 
 ### 选装行业包
 
-行业包（hospital、university、k12、soe、grassroots）和办理答复专项包（reply）装在核心 skill 之上，按需选装。以医院为例，直接复制对应一行：
+行业包（hospital、university、k12、soe、grassroots）和专项包（reply 办理答复、worksite 一线安全、personnel 组织人事）装在核心 skill 之上，按需选装。以医院为例，直接复制对应一行：
 
 ```text
 /plugin install gongwen-hospital@dyz-gongwen-skills
@@ -191,7 +191,7 @@ bash install.sh --pack hospital
 powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital
 ```
 
-一键脚本支持多选（`--pack hospital --pack soe`），可选 `hospital`、`university`、`k12`、`soe`、`grassroots`、`reply`，装全部用 `--pack all`；网页版直接复制 `dist/prompts/` 或 `dist/prompts-lite/` 中对应行业包文件（如 `gongwen-hospital.md`、`gongwen-reply.md`）。
+一键脚本支持多选（`--pack hospital --pack soe`），可选 `hospital`、`university`、`k12`、`soe`、`grassroots`、`reply`、`worksite`、`personnel`，装全部用 `--pack all`；网页版直接复制 `dist/prompts/` 或 `dist/prompts-lite/` 中对应行业包文件（如 `gongwen-hospital.md`、`gongwen-reply.md`）。
 
 ### 从旧版升级
 
@@ -258,11 +258,11 @@ bash install.sh
 
 适配状态如实说明：已完成离线/零依赖适配与本机自测；银河麒麟、统信 UOS 真机验收尚未完成。
 
-面向国产系统、政务内网或禁用自主智能体的办公电脑：全部由使用者手动触发，无后台常驻、无外联调用。先从 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.4.0.zip`（也可由信息中心上传至内网共享盘），解压后按场景复制下方指令。
+面向国产系统、政务内网或禁用自主智能体的办公电脑：全部由使用者手动触发，无后台常驻、无外联调用。先从 [Releases 页面](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) 下载 `dyz-gongwen-skills-offline-1.5.0.zip`（也可由信息中心上传至内网共享盘），解压后按场景复制下方指令。
 
 #### 办公人员：一键启动本机零联网工具箱
 
-只监听 `http://127.0.0.1:8765`，不联网、不调模型、不保存正文（个别功能仅在本机临时目录瞬时处理、用后即删）。一个本地网页里完成：提示词一键复制、导入 `.docx`/`.txt`、涉密强拦截、多标签页隔离双向脱敏还原、八关机检与文风指纹体检、事实核对、8 档行业专检、字体自检、HTML 轻排版、国标 Word（无 `python-docx`/`lxml` 时自动降级内置零依赖排版，龙芯同样可用）、OFD 体检。
+只监听 `http://127.0.0.1:8765`，不联网、不调模型、不保存正文（个别功能仅在本机临时目录瞬时处理、用后即删）。一个本地网页里完成：提示词一键复制、导入 `.docx`/`.txt`、涉密强拦截、多标签页隔离双向脱敏还原、八关机检与文风指纹体检、事实核对、11 档行业专检（含 3 个专项包）、字体自检、HTML 轻排版、国标 Word（无 `python-docx`/`lxml` 时自动降级内置零依赖排版，龙芯同样可用）、OFD 体检、生成 Word 修订稿（原稿 .docx 加改后正文）。
 
 银河麒麟 / 统信 UOS / 国产 Linux（双击 `xinchuang/启动工具箱.sh` 或 `.desktop`，或在解压目录右键打开终端粘贴）：
 
@@ -287,7 +287,7 @@ python3 skills/gongwen-format/scripts/ofd_check.py output.ofd
 电脑完全没装 Python 且禁用 WPS 宏（零命令）：
 
 - 排版：双击打开 [xinchuang/templates/](xinchuang/templates/) 里的 5 套 GB/T 9704 空白 `.docx` 模板（白头、红头、纪要、签报、综合材料）粘贴文字；允许用宏时可用 `skills/gongwen-format/assets/wps_gongwen_macro.js`；Linux 字体与 WPS 菜单对照见 `skills/gongwen-format/references/xinchuang.md`。
-- 写稿：复制 [dist/prompts-bundles/](dist/prompts-bundles/)（4 套单对话合集）或 [dist/prompts-lite/](dist/prompts-lite/)（23 份 ≤4000 字精简版）贴入单位内网大模型对话。
+- 写稿：复制 [dist/prompts-bundles/](dist/prompts-bundles/)（4 套单对话合集）或 [dist/prompts-lite/](dist/prompts-lite/)（25 份 ≤4000 字精简版）贴入单位内网大模型对话。
 
 <details>
 <summary><strong>信息中心管理员：离线包构建、入网复核、防线抽测与内网知识库部署（点击展开）</strong></summary>
@@ -318,7 +318,7 @@ python3 tools/security_audit.py --strict
 python3 evals/xinchuang/smoke_eval.py --base-url http://127.0.0.1:8000/v1 --model deepseek-r1-32b --system-mode first-message
 ```
 
-内网知识库统一入口（Dify / MaxKB / FastGPT / 扣子开源版）：导入 [dist/rag-kb/](dist/rag-kb/) 的 16 文件 462 片知识切片（Dify 可直接导入已关闭 Agent 模式的 `dify-app-template.yml`），全单位干部通过内网浏览器访问，个人电脑零安装。详见 [evals/xinchuang/](evals/xinchuang/) 与[入网评估与部署指引](xinchuang/单位信息中心入网评估与部署指引.md)。
+内网知识库统一入口（Dify / MaxKB / FastGPT / 扣子开源版）：导入 [dist/rag-kb/](dist/rag-kb/) 的 16 文件 492 片知识切片（Dify 可直接导入已关闭 Agent 模式的 `dify-app-template.yml`），全单位干部通过内网浏览器访问，个人电脑零安装。详见 [evals/xinchuang/](evals/xinchuang/) 与[入网评估与部署指引](xinchuang/单位信息中心入网评估与部署指引.md)。
 
 </details>
 
@@ -340,7 +340,7 @@ pip install -i https://pypi.tuna.tsinghua.edu.cn/simple python-docx openpyxl
 
 ## 技能地图
 
-17 个核心 skill 装在一个插件里，5 个行业包和 1 个专项包按需选装。专项包 gongwen-reply 为 v1.4.0 新增，目前为 Beta；其余 22 个均为 Stable。
+17 个核心 skill 装在一个插件里，5 个行业包和 3 个专项包按需选装。3 个专项包均为 Beta：gongwen-reply 为 v1.4.0 新增，gongwen-worksite、gongwen-personnel 为 v1.5.0 新增；其余 22 个均为 Stable。
 
 <details>
 <summary>Stable / Beta 的判定标准</summary>
@@ -403,6 +403,8 @@ Stable = 真实模型评测 A 组期望通过率 ≥ 80%、编造经复核为 0�
 | Skill | 用途 | 触发场景 | 成熟度 |
 |---|---|---|---|
 | [`gongwen-reply`](skills/gongwen-reply/) | 机关办理答复：代表建议与政协提案答复函、信访受理告知书与处理意见书、复查（复核）意见书、政府信息公开申请答复书（含补正告知）、12345 工单答复与留言回复；专用机检 `RPL-001`～`RPL-012` 查救济告知、法定期限、承诺时限、个人信息 | “代表建议答复”“提案答复”“写信访处理意见书”“信息公开答复”“12345 工单回复” | Beta |
+| [`gongwen-worksite`](skills/gongwen-worksite/) | 国企一线安全：生产安全事故信息快报与续报、事故隐患排查治理台账与整改销号报告、班组车间级安全检查通报；安全培训和班前会记录只给空白表和填写说明；事故等级、伤亡人数、直接经济损失由用户填写，不写原因定性和责任认定；专用机检 `WKS-001`～`WKS-006` 查快报必报要素、续报变化、隐患台账三要素和伤者个人信息 | “写事故快报”“续报补伤亡人数”“隐患台账”“整改销号报告”“班前会记录表”“安全检查通报” | Beta |
+| [`gongwen-personnel`](skills/gongwen-personnel/) | 组织人事外围：干部现实表现材料、先进事迹材料、年度考核个人总结与单位评语（公务员“等次”、事业单位“档次”分开写）、任职前公示、公开招聘公告；考察材料只给结构卡，不写谈话记录、测评票数、政审意见；专用机检 `PSN-001`～`PSN-008` 查公示要素与公示期、招聘公告要素、票数、个人敏感信息、无出处的绝对化评价 | “写现实表现材料”“报先进事迹”“年度考核个人总结”“考核评语”“任前公示”“招聘公告” | Beta |
 
 ---
 
@@ -425,6 +427,8 @@ Stable = 真实模型评测 A 组期望通过率 ≥ 80%、编造经复核为 0�
 | “子公司增资需要上三重一大，下周党委会，帮我准备上会材料，议题说明和决议草案都要。” | `gongwen-soe` 行业包 |
 | “社区下周二停水检修，帮我写一份贴在单元门口的通知，另外写一条简短的发业主群消息。” | `gongwen-grassroots` 行业包 |
 | “12345 派了个路灯不亮的单子，已经修好了，帮我写回复和平台办理结果。” | `gongwen-reply` 专项包 |
+| “车间昨晚发生一起机械伤害，先帮我出事故快报，伤亡人数和损失我自己填。” | `gongwen-worksite` 专项包 |
+| “单位推荐一名同志评先进，帮我写先进事迹材料，事迹素材在附件里。” | `gongwen-personnel` 专项包 |
 
 更多用法见各 skill 目录下的 README。
 
@@ -436,7 +440,7 @@ Stable = 真实模型评测 A 组期望通过率 ≥ 80%、编造经复核为 0�
 
 ```text
 dyz-gongwen-skills/
-├── skills/                  # 23 个 skill，各含 SKILL.md、README.md、references/、scripts/、evals/
+├── skills/                  # 25 个 skill，各含 SKILL.md、README.md、references/、scripts/、evals/
 ├── shared/                  # 跨 skill 共享资料与脚本
 │   ├── rules/               # 规则库（国标条款、规范用词 normative-terms.md 等）
 │   ├── style/               # 笔力引擎、6 篇节奏范文、300 篇语料基线 baseline.md
@@ -444,10 +448,10 @@ dyz-gongwen-skills/
 │   ├── scripts/             # 机检引擎 gongwen_lint.py、姓名识别 gw_names.py 等
 │   └── guardrails.md        # 六条写作红线
 ├── dist/                    # 网页版与内网交付物（tools/build_prompts.py 生成）
-│   ├── prompts/             # 23 份完整提示词
-│   ├── prompts-lite/        # 23 份 ≤4000 字精简版
+│   ├── prompts/             # 25 份完整提示词
+│   ├── prompts-lite/        # 25 份 ≤4000 字精简版
 │   ├── prompts-bundles/     # 4 套单对话合集
-│   └── rag-kb/              # 16 文件 462 片 RAG 知识库与 Dify/FastGPT/MaxKB/扣子导入包
+│   └── rag-kb/              # 16 文件 492 片 RAG 知识库与 Dify/FastGPT/MaxKB/扣子导入包
 ├── xinchuang/               # 信创离线适配
 │   ├── local_toolbox.py     # 本机零联网工具箱（127.0.0.1:8765）
 │   ├── lite_docx.py         # 纯标准库国标排版（无 python-docx 时降级用）
@@ -455,7 +459,7 @@ dyz-gongwen-skills/
 │   └── 启动工具箱.sh/.bat/.desktop
 ├── tools/                   # install.py 安装器、build_prompts.py 提示词构建、validate.py 校验、security_audit.py 零外联审计
 ├── evals/                   # bench/ 全量评测、compete/ 同台对比、xinchuang/ 防线抽测、results/ 报告
-├── tests/                   # 单元测试（3317 项）
+├── tests/                   # 单元测试（3417 项）
 ├── examples/                # 6 套端到端实跑示例（A～F）
 ├── docs/                    # 顶层设计、开发规范、评测手册、发布记录
 ├── install.ps1 / install.sh # 一键安装脚本（Windows / macOS / Linux）
@@ -592,6 +596,7 @@ dyz-gongwen-skills/
 - 需要自己写材料的中层干部：讲话稿、述职报告、工作要点，缺本人事例时不替你瞎编，先搭准提纲。
 - 医院、高校、中小学、国企、乡镇社区人员：各有专用行业包守住行业口径与红线（如医院 DRG/CMI 与患者脱敏、高校两级发文与活页匿名审查、中小学禁排名与本地脱敏评语、国企“三重一大”前置程序、基层群众通知禁越权处罚），各包覆盖文书见上方[技能地图](#技能地图)。
 - 承办代表建议、政协提案、信访、政府信息公开、12345 工单答复的人员：专项包 gongwen-reply（Beta）盯住救济告知、法定期限、承诺时限和个人信息。
+- 国企车间、班组、项目部的安全员和组织人事干部：专项包 gongwen-worksite、gongwen-personnel（均为 Beta）分别盯住事故快报必报要素、隐患整改闭环，以及公示期、票数和个人敏感信息。
 - 被 AI 生成稿折磨过的人：编造数据、AI 腔、格式乱版、满篇“仅供参考”，不用再逐句手改。
 
 ---
@@ -600,7 +605,7 @@ dyz-gongwen-skills/
 
 **1. 这个项目是什么，收费吗？**
 
-dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文写作 Skills 集合，v1.4.0 包含 23 个 skill 与信创零联网工具箱。按 PolyForm Noncommercial 1.0.0 许可证源码公开（source-available，不是 OSI 意义上的开源），个人及非商业用途免费；商业用途请联系作者。
+dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文写作 Skills 集合，v1.5.0 包含 25 个 skill 与信创零联网工具箱。按 PolyForm Noncommercial 1.0.0 许可证源码公开（source-available，不是 OSI 意义上的开源），个人及非商业用途免费；商业用途请联系作者。
 
 **2. 没有 Claude，能用吗？**
 
@@ -628,7 +633,17 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 
 ## 版本与路线图
 
-当前版本 v1.4.0（未发布）；上一版 v1.3.1（2026-12-03）。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前 v1.5.0（未发布）；最近一次发布 v1.3.1（2026-12-03）。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+<details>
+<summary>v1.5.0 更新内容（未发布）</summary>
+
+- 国企一线安全专项包 `gongwen-worksite`（Beta）：生产安全事故信息快报与续报、事故隐患排查治理台账与整改销号报告、班组车间级安全检查通报；安全培训与班前会记录只给空白表和填写说明，不代写已培训、已签到等留痕内容。事故等级、伤亡人数、直接经济损失由用户填写，不推算，不写原因定性和责任认定。专用机检 `WKS-001`～`WKS-006`；安装用 `--pack worksite`。国企包的一线安全文书改为转交本包。
+- 组织人事外围专项包 `gongwen-personnel`（Beta）：干部现实表现材料、先进事迹材料、年度考核个人总结与单位评语（公务员“等次”、事业单位“档次”分开写）、任职前公示、公开招聘公告；考察材料只给结构卡，不写谈话记录、测评票数、档案审核、政审意见和处分决定。专用机检 `PSN-001`～`PSN-008`；安装用 `--pack personnel`。skill 数由 23 个增至 25 个。
+- Word 修订痕迹第二期（`revise_docx.py` 1.1.0）：原稿一段对改稿相邻两段（或反过来）时写成段落拆分、合并修订；新增 `--comment-facts`，把疑似改动事实写成 Word 批注请人核对；报告同时给出改动处数与修订元素数。信创工具箱新增“⑩ 生成修订稿”，行业专检下拉框加入三个专项包。已知局限：拆分段带批注时，LibreOffice 会丢掉该处拆分修订记录。
+- 行业包补充：高校新增高职质量年报口径卡，医院新增大型医院巡查自查报告模板与速查卡，依据登记在各包 `references/sources.md`；规则数不变（医院 42 条、中小学 39 条、高校 12 条、国企 40 项）。
+
+</details>
 
 <details>
 <summary>v1.4.0 更新内容（未发布）</summary>
@@ -647,7 +662,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 - 实名识别重做为三包共用模块：医院、国企、中小学专检共用 `gw_names.py`（锚点 + 候选打分，高置信报 P0、低置信报 P1）；摘录里的姓名遮蔽为〔姓名N〕。分句豁免与程序倒置判定在医院、国企两包统一，采取保守口径：处置类豁免只看命中所在分句，出处类看命中分句与前一分句；“已执行 + 提请审议”的组合判定只给 P1 提示，P0 只来自“先行开工、补办手续”等显式写法。这些判断按词面进行，常见换说法会被识别，但不保证穷尽。
 - 医院 39 条（v1.4.0 起 42 条）、国企 40 项规则；入库 59 篇整篇文书回归语料（医院 22、国企 19、中小学 18）与姓名识别测试。姓名召回不报单一百分比，按语境分类给出：标点与括注约 95%～100%，词表外动词或名词后只有约 69%～73%（人工名约 43%），且多为 P1 提示（见 CHANGELOG“八、测试与语料”）。语料检出率按来源分开报告，其中取自评审原句的不能算独立检出率；先后三批独立复审的材料都已用于回归、不再是留出集。实名识别仍是启发式检查，有已知局限，机检结果须人工复核（见 CHANGELOG“已知局限”）。
 - 中小学行业包机检重做并同步审稿清单、文档与提示词版；提示词版支持省略标记；补齐信创真机验收清单。
-- 全仓库 3317 项单元测试通过（1 项 Windows 符号链接用例跳过）。
+- 全仓库 3417 项单元测试通过（1 项 Windows 符号链接用例跳过）。
 
 </details>
 
@@ -671,11 +686,12 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 - [x] v1.3.0（2026-11-27）：涉密闸门三方同源加固、医院/国企/中小学共用实名识别与规则扩充、59 篇整文回归语料、提示词省略标记（详见上方展开项）
 - [x] v1.3.1（2026-12-03）：修复安装器升级与备份，恢复公文起草网页版提示词，统一技能包版本并新增三渠道打包脚本
 - [x] v1.4.0（未发布）：Word 修订痕迹 `revise_docx.py`，机关办理答复专项包 gongwen-reply（Beta），医院、高校、中小学、基层四包补缺，安装器 `--doctor` 体检（详见上方展开项）
+- [x] v1.5.0（未发布）：国企一线安全专项包 gongwen-worksite 与组织人事外围专项包 gongwen-personnel（均为 Beta），修订痕迹脚本 1.1.0（段落拆分合并、事实批注），高校高职质量年报口径卡、医院大型医院巡查自查报告模板（详见上方展开项）
 
 **后续计划**
 
 - [ ] 跨模型全量评测：提示词版在 DeepSeek、Qwen、Kimi 上的质量表现（8 条防线抽测已完成 DeepSeek 双模式验证）
-- [ ] 五个行业包均已为 Stable，持续收集测试者反馈、做人工盲评，据此修订规则；专项包 gongwen-reply 按同一标准评测，达标后升 Stable
+- [ ] 五个行业包均已为 Stable，持续收集测试者反馈、做人工盲评，据此修订规则；三个专项包（reply、worksite、personnel）按同一标准评测，达标后升 Stable
 - [ ] 在 Word、WPS 中实测排版效果；在 macOS、Linux、银河麒麟/统信 UOS 上实测字体检测与真机验收
 
 想帮忙测试的同事，请看 [测试者手册](docs/评测/测试者手册.md)：用虚构材料试用，不需要懂编程。

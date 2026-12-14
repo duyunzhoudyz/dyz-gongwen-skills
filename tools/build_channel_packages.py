@@ -162,6 +162,14 @@ WORKBUDDY_CARDS = {
         ('这篇太长了，压到 1500 字', '帮我顺一下', '表达再利落点'),
         ('Cut this to 1500 characters', 'Tighten the wording', 'Review this draft'),
     ),
+    'gongwen-personnel': (
+        '公文-组织人事',
+        'Gongwen - Personnel Documents',
+        '现实表现、先进事迹、年度考核总结与评语、任前公示、招聘公告，不写谈话记录、票数和政审。',
+        'Draft performance assessments, commendation materials, annual appraisal summaries, pre-appointment notices and recruitment notices.',
+        ('写个任职前公示', '写份先进事迹材料', '年度考核个人总结'),
+        ('Write a pre-appointment public notice', 'Draft a commendation profile', 'Review this draft'),
+    ),
     'gongwen-profile': (
         '公文-单位画像',
         'Gongwen - Unit Profile',
@@ -233,6 +241,14 @@ WORKBUDDY_CARDS = {
         '"University administrative documents: accreditation self-assessments, summaries and discipline construction materials."',
         ('写本科审核评估自评', '写个学院总结', '准备学科汇报'),
         ('Write an undergraduate review self-assessment', 'Draft a college summary', 'Review this draft'),
+    ),
+    'gongwen-worksite': (
+        '公文-一线安全',
+        'Gongwen - Worksite Safety',
+        '生产安全事故快报续报、隐患排查治理台账与销号报告、安全检查通报，伤亡损失只用你给的数。',
+        'Draft work-safety accident flash reports, hazard rectification ledgers and inspection circulars using only the figures provided.',
+        ('写个事故信息快报', '隐患排查台账', '班组安全检查通报'),
+        ('Write an accident flash report', 'Build a hazard rectification ledger', 'Review this draft'),
     ),
 }
 

@@ -1,6 +1,6 @@
 # dyz-gongwen-skills
 
-> AI Agent Skills for writing Chinese official documents (公文). 23 skills covering drafting, revision, review, and GB/T 9704 standard Word layout. Supports Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Qwen Code, Kimi Code CLI, and web chatbots (DeepSeek, Doubao, Kimi) via copyable prompts.
+> AI Agent Skills for writing Chinese official documents (公文). 25 skills covering drafting, revision, review, and GB/T 9704 standard Word layout. Supports Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Qwen Code, Kimi Code CLI, and web chatbots (DeepSeek, Doubao, Kimi) via copyable prompts.
 
 ## What this project does
 
@@ -25,9 +25,11 @@ dyz-gongwen-skills is a collection of agent skills (also called prompts, slash-c
 - gongwen-k12: primary and secondary schools (term plans, inspection self-assessment, parent-meeting speeches, student comments)
 - gongwen-soe: state-owned enterprises (major-decision agenda materials, Party committee prior-review documents, compliance reports)
 
-## Specialty pack (optional, install separately)
+## Specialty packs (optional, install separately)
 
 - gongwen-reply (Beta): official replies handled by government bodies (responses to people's congress deputies' suggestions and CPPCC proposals, petition acceptance notices and handling opinions, review/re-review opinions, government information disclosure replies, 12345 hotline tickets and message replies); install with --pack reply
+- gongwen-worksite (Beta): SOE frontline safety documents (production safety accident flash and follow-up reports, hazard investigation ledgers and rectification close-out reports, workshop/team safety inspection circulars; training and pre-shift meeting records as blank forms only; no cause determination or liability findings); install with --pack worksite
+- gongwen-personnel (Beta): peripheral personnel documents (cadre performance profiles, exemplary-deeds materials, annual appraisal self-summaries and comments, pre-appointment public notices, open recruitment announcements; structure card only for cadre evaluation reports; no interview records, vote counts, or political-review opinions); install with --pack personnel
 
 ## Installation
 
@@ -47,8 +49,8 @@ Upgrading from an older version: pull the latest repository (or extract the new 
 
 ## Key facts
 
-- 23 skills total: 17 core skills (Stable) + 5 industry packs (all Stable: grassroots, hospital, k12, university, soe) + 1 specialty pack (gongwen-reply, Beta)
-- Word tracked changes: the polish, humanize, direct, and review skills can write edits to a .docx original as native Word revisions (scripts/revise_docx.py, standard library only); gongwen-format still writes comments only
+- 25 skills total: 17 core skills (Stable) + 5 industry packs (all Stable: grassroots, hospital, k12, university, soe) + 3 specialty packs (all Beta: gongwen-reply, gongwen-worksite, gongwen-personnel)
+- Word tracked changes: the polish, humanize, direct, and review skills can write edits to a .docx original as native Word revisions (scripts/revise_docx.py, standard library only; version 1.1.0 also writes paragraph splits and merges as revisions and can add fact-check comments with --comment-facts); gongwen-format still writes comments only
 - Benchmark (v1.0, 372 test cases, 2,671 checks): 99.1% pass rate on general checks vs 68.7% without skills; 0 fabrications in 136 anti-fabrication cases vs 66 without
 - Competitive benchmark (compete-v7: 27 tasks, 276 runs, against 8 similar GitHub skills and a no-skill control; judged by two LLMs, not humans): best GB/T 9704 layout audit score (97.2 vs 79.6 for the best alternative); AI-tone removal keeps 99.6% of facts, with added facts in 1/16 runs (Claude judge) and 2/32 (DeepSeek judge). Details and limitations are in the README
 - Platforms: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Qwen Code, Kimi Code CLI, Trae and CodeBuddy (experimental: install paths not fully verified), DeepSeek, Doubao, Kimi (web), intranet LLMs

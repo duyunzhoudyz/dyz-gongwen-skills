@@ -4,7 +4,8 @@
 
 只绑定回环地址 127.0.0.1，局域网和公网访问不到；不调用模型、不联网、不保存正文（个别功能仅在本机临时目录瞬时处理、用后即删），
 脱敏映射表按页面会话保存在本进程内存里，关闭即销毁。涉密检测、脱敏还原、八关机检、事实数字核对、字体自检、国标排版
-（无 python-docx 时自动切换纯标准库轻量排版）、OFD 体检和内网提示词复制都由人逐步点击，
+（无 python-docx 时自动切换纯标准库轻量排版）、OFD 体检、生成修订稿（原稿 .docx + 右框改后正文 → 带 Word 修订痕迹的
+.docx，调用 gongwen-review 技能目录下的 revise_docx.py）和内网提示词复制都由人逐步点击，
 没有后台自动执行。
 
 用法：python3 xinchuang/local_toolbox.py [--port 8765] [--auto-port]
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import base64
 import importlib.util
+import inspect
 import io
 import json
 import re
@@ -78,7 +80,7 @@ input,select{padding:.3em .45em;border:1px solid #ccc;border-radius:3px;font-siz
 .filebtn input{display:none}
 </style></head><body>
 <h2>公文写作本机工具箱 <span class="muted">（仅监听 127.0.0.1 · 零联网 · 非自主智能体）</span></h2>
-<div class="warn"><strong>保密红线：</strong>本工具箱不联网、不调用大模型、不保存正文（事实核对、OFD 体检、行业专检仅在本机临时目录瞬时处理，用后即删），脱敏映射表只留在本页内存，关闭窗口即销毁。涉密检测只识别密级标识和内部标注字样，不能判定材料是否涉密。<strong>涉密材料严禁进入任何非涉密系统</strong>，脱敏不能使涉密材料合规外发。</div>
+<div class="warn"><strong>保密红线：</strong>本工具箱不联网、不调用大模型、不保存正文（事实核对、OFD 体检、行业专检、生成修订稿仅在本机临时目录瞬时处理，用后即删），脱敏映射表只留在本页内存，关闭窗口即销毁。涉密检测只识别密级标识和内部标注字样，不能判定材料是否涉密。<strong>涉密材料严禁进入任何非涉密系统</strong>，脱敏不能使涉密材料合规外发。</div>
 
 <div class="card">
   <h3>第一步：选用内网大模型提示词（一键复制，粘贴到单位内网模型系统提示词框）</h3>
@@ -150,6 +152,9 @@ input,select{padding:.3em .45em;border:1px solid #ccc;border-radius:3px;font-siz
         <option value="k12_comments">中小学·学生评语</option>
         <option value="university">高校·专用文书（自评/学科/总结/签报/辅导员）</option>
         <option value="university_blind">高校·活页/申报书匿名审查（额外脱敏词作身份词）</option>
+        <option value="reply">专项·机关办理答复（建议提案/信访/信息公开/12345）</option>
+        <option value="worksite">专项·国企一线安全（事故快报/隐患台账/培训班前会）</option>
+        <option value="personnel">专项·组织人事外围（公示/事迹/考核/招聘）</option>
       </select>
     </label>
     <label id="indStageLabel" hidden>学段
@@ -163,6 +168,12 @@ input,select{padding:.3em .45em;border:1px solid #ccc;border-radius:3px;font-siz
     <button data-op="industry_check">⑨ 行业专检（右框）</button>
   </div>
   <p id="indCommentHint" class="muted" hidden>右框每行用编号开头，例如“S01：评语”。</p>
+  <div class="bar">
+    <label class="filebtn">⑩ 生成修订稿（选择原稿 .docx，右框为改后正文）<input type="file" id="fileRevise" accept=".docx"></label>
+    <label><input type="checkbox" id="revMd"> 右框是 Markdown（去掉 #、-、** 等标记）</label>
+    <label><input type="checkbox" id="revComment"> 疑似改动事实写批注</label>
+    <label>修订人：<input id="revAuthor" size="8" placeholder="改稿助手"></label>
+  </div>
 </div>
 
 <div class="card">
@@ -195,6 +206,13 @@ function readAsBase64(file,cb){
     cb(btoa(s));
   };
   rd.readAsArrayBuffer(file);
+}
+function downloadB64(b64,name){
+  var bin=atob(b64),u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++){u[i]=bin.charCodeAt(i);}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u]));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
 }
 function copyText(txt,okMsg){
   if(!txt){$('note').textContent='当前没有可复制的内容。';return;}
@@ -256,13 +274,7 @@ document.querySelectorAll('button[data-op]').forEach(function(btn){
     postJson('/api/'+op,payload,!checkComments).then(function(r){
       showResult(r);
       if(op==='restore'&&r.ok){$('b').value=r.text;}
-      if(r.docx){
-        var bin=atob(r.docx),u=new Uint8Array(bin.length);
-        for(var i=0;i<bin.length;i++){u[i]=bin.charCodeAt(i);}
-        var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u]));
-        a.download='成稿.docx';document.body.appendChild(a);a.click();a.remove();
-        setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
-      }
+      if(r.docx){downloadB64(r.docx,r.filename||'成稿.docx');}
       if(r.html_b64){
         var hbin=atob(r.html_b64),hu=new Uint8Array(hbin.length);
         for(var j=0;j<hbin.length;j++){hu[j]=hbin.charCodeAt(j);}
@@ -321,6 +333,20 @@ function bindImport(inputId,targetId,hfKey,hfLabelId){
 }
 bindImport('fileA','a','a','hfA');
 bindImport('fileB','b','b','hfB');
+
+$('fileRevise').onchange=function(ev){
+  var f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  ev.target.value='';
+  if(!$('b').value.trim()){showResult({ok:false,text:'请先在右框放入改后正文，再选择原稿 .docx。'});return;}
+  $('note').textContent='正在生成修订稿：'+f.name+' ...';
+  readAsBase64(f,function(b64){
+    postJson('/api/revise',{filename:f.name,data_b64:b64,b:$('b').value,revised_md:$('revMd').checked,
+      comment_facts:$('revComment').checked,author:$('revAuthor').value}).then(function(r){
+      showResult(r);
+      if(r.docx){downloadB64(r.docx,r.filename||'修订稿.docx');}
+    }).catch(function(e){showResult({ok:false,text:'生成修订稿失败：'+e});});
+  });
+};
 
 $('fileOfd').onchange=function(ev){
   var f=ev.target.files&&ev.target.files[0]; if(!f) return;
@@ -579,6 +605,86 @@ def op_ofd(d: dict) -> dict:
     return {"ok": ok, "text": ofd_check.render_text(result), "note": note}
 
 
+REVISE_SCRIPT_HINT = "未找到修订脚本 revise_docx.py（应在 skills/gongwen-review/scripts 下），请确认已安装 gongwen-review。"
+
+
+def _load_revise():
+    """取 gongwen-review 技能目录下的 revise_docx（共享脚本的同步副本）；找不到时抛 ImportError。"""
+    import revise_docx
+
+    return revise_docx
+
+
+def op_revise(d: dict) -> dict:
+    """生成修订稿：上传的原稿 .docx + 右框改后正文 → 带 Word 原生修订痕迹的 .docx（浏览器下载）与报告摘要。
+
+    原稿、改稿只在本机临时目录里瞬时处理，用后即删；原稿文件本身不会被改动。
+    """
+    text = d.get("b")
+    if not isinstance(text, str) or not text.strip():
+        return {"ok": False, "text": "右框没有改后正文：请先放入改后正文，再选择原稿 .docx。"}
+    fname = Path(str(d.get("filename") or "原稿.docx")).name
+    suffix = Path(fname).suffix.lower()
+    if suffix in (".txt", ".md"):
+        return {"ok": False, "text": f"原稿 {fname} 不是 Word 文件：请先把原稿放进右框，点“⑦ 国标排版”下载 .docx，"
+                                     "再把改后正文放回右框，选择这份 .docx 生成修订稿。"}
+    if suffix != ".docx":
+        return {"ok": False, "text": f"原稿须为 .docx 文件：{fname}"}
+    try:
+        raw = base64.b64decode(d.get("data_b64") or "", validate=True)
+    except (ValueError, TypeError) as exc:
+        return {"ok": False, "text": f"原稿数据解码失败：{exc}"}
+    if not raw:
+        return {"ok": False, "text": f"原稿 {fname} 是空文件。"}
+    try:
+        rd = _load_revise()
+    except ImportError:
+        return {"ok": False, "text": REVISE_SCRIPT_HINT}
+    comment = bool(d.get("comment_facts"))
+    kwargs = {}
+    if comment:
+        if "comment_facts" not in inspect.signature(rd.revise).parameters:
+            return {"ok": False, "text": "工具箱内的 revise_docx.py 版本过旧，不支持“疑似改动事实写批注”，请升级技能包或取消勾选后重试。"}
+        kwargs["comment_facts"] = True
+    author = str(d.get("author") or "").strip() or rd.DEFAULT_AUTHOR
+    out_name = Path(fname).stem + rd.OUTPUT_SUFFIX + ".docx"
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "原稿.docx"
+        src.write_bytes(raw)
+        rev = Path(tmp) / ("改稿.md" if d.get("revised_md") else "改稿.txt")
+        rev.write_text(text, encoding="utf-8")
+        out = Path(tmp) / "修订稿.docx"
+        try:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                report = rd.revise(src, rev, out, author, None, "char", True, **kwargs)
+        except rd.InputError as exc:
+            return {"ok": False, "text": f"输入有误：{exc}"}
+        except rd.UnsupportedError as exc:
+            return {"ok": False, "text": f"文档不支持：{exc}"}
+        except rd.SelfCheckError as exc:
+            return {"ok": False, "text": f"回放自检未通过，未生成修订稿：{exc}"}
+        data = out.read_bytes()
+    report["original_file"] = fname
+    report["revised_file"] = "右框改后正文"
+    report["output_file"] = f"{out_name}（浏览器下载）"
+    s = report["summary"]
+    facts = s.get("suspected_fact_changes", 0)
+    skipped = s.get("not_written", 0)
+    head = f"已生成修订稿 {out_name}：改动 {s.get('changes', s.get('revisions', 0))} 处"
+    if "revision_elements" in s:
+        head += f"，修订元素 {s['revision_elements']} 个"
+    note = head + f"；疑似改动事实 {facts} 条；未写入 {skipped} 处。在 Word/WPS“审阅”中逐条接受或拒绝。"
+    if facts or skipped:
+        note += "请对照下方报告核对。"
+    return {
+        "ok": not facts and not skipped,
+        "text": rd.render_markdown(report),
+        "note": note,
+        "docx": base64.b64encode(data).decode("ascii"),
+        "filename": out_name,
+    }
+
+
 INDUSTRY_SCRIPTS: Dict[str, Tuple[str, Path]] = {
     "grassroots": ("基层行业专检", ROOT / "skills" / "gongwen-grassroots" / "scripts" / "notice_check.py"),
     "hospital": ("医院行业专检", ROOT / "skills" / "gongwen-hospital" / "scripts" / "hospital_check.py"),
@@ -588,6 +694,16 @@ INDUSTRY_SCRIPTS: Dict[str, Tuple[str, Path]] = {
     "k12_comments": ("中小学学生评语专检", ROOT / "skills" / "gongwen-k12" / "scripts" / "k12_check.py"),
     "university": ("高校专用文书专检", ROOT / "skills" / "gongwen-university" / "scripts" / "university_check.py"),
     "university_blind": ("高校活页匿名审查", ROOT / "skills" / "gongwen-university" / "scripts" / "proposal_check.py"),
+    "reply": ("办理答复专检", ROOT / "skills" / "gongwen-reply" / "scripts" / "reply_check.py"),
+    "worksite": ("一线安全专检", ROOT / "skills" / "gongwen-worksite" / "scripts" / "worksite_check.py"),
+    "personnel": ("组织人事专检", ROOT / "skills" / "gongwen-personnel" / "scripts" / "personnel_check.py"),
+}
+# 用 --kind 指定文书类型的专检：只传脚本认识的类型，其余留空由脚本从标题推断。
+INDUSTRY_KINDS: Dict[str, Tuple[str, ...]] = {
+    "grassroots": ("通知", "告知书", "倡议书", "应急通知", "公示", "群消息", "内部材料"),
+    "reply": ("建议答复", "提案答复", "信访告知", "信访处理意见", "复查复核意见", "信息公开答复", "热线答复"),
+    "worksite": ("快报", "续报", "隐患台账", "销号报告", "培训记录", "班前会记录", "检查通报"),
+    "personnel": ("现实表现", "先进事迹", "考核总结", "考核评语", "任前公示", "招聘公告", "考察材料"),
 }
 
 
@@ -700,9 +816,9 @@ def op_industry_check(d: dict) -> dict:
                 norm_terms = ",".join(t.strip() for t in terms.replace("、", ",").replace("，", ",").split(",") if t.strip())
                 if norm_terms:
                     argv += ["--names=" + norm_terms]
-        elif key == "grassroots":
+        elif key in INDUSTRY_KINDS:
             argv = [str(target), "--strict"]
-            if doc_type in ("通知", "告知书", "倡议书", "应急通知", "公示", "群消息", "内部材料"):
+            if doc_type in INDUSTRY_KINDS[key]:
                 argv += ["--kind", doc_type]
         else:
             argv = [str(target), "--strict"]
@@ -784,6 +900,7 @@ OPS = {
     "extract_docx": op_extract_docx,
     "ofd": op_ofd,
     "industry_check": op_industry_check,
+    "revise": op_revise,
     "prompts": op_prompts,
     "prompt_text": op_prompt_text,
 }

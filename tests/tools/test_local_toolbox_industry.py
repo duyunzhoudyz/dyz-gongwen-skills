@@ -34,6 +34,30 @@ class LocalToolboxIndustryCheckTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertIn("NTC-018", res["text"])
 
+    def test_specialty_packs_run_with_specimens(self):
+        """v1.5.0：工具箱接入办理答复、一线安全、组织人事三个专项包的专检。"""
+        cases = {
+            "reply": ("tests/reply/specimens", "RPL-"),
+            "worksite": ("tests/worksite/specimens", "WKS-"),
+            "personnel": ("tests/personnel/specimens", "PSN-"),
+        }
+        for key, (folder, prefix) in cases.items():
+            with self.subTest(pack=key):
+                bad = sorted((REPO_ROOT / folder).glob("必错*"))[0]
+                res = tb.op_industry_check({"b": bad.read_text(encoding="utf-8"), "industry": key})
+                self.assertIn(prefix, res["text"])
+                good = sorted((REPO_ROOT / folder).glob("必过*"))[0]
+                res = tb.op_industry_check({"b": good.read_text(encoding="utf-8"), "industry": key})
+                self.assertTrue(res["ok"], res["text"])
+                self.assertNotIn(prefix, res["text"])
+
+    def test_specialty_kind_passed_only_when_known(self):
+        text = "关于某某同志任职前的公示\n经研究，拟任命某某同志为办公室主任。\n"
+        res = tb.op_industry_check({"b": text, "industry": "personnel", "doc_type": "任前公示"})
+        self.assertIn("PSN-001", res["text"])
+        res = tb.op_industry_check({"b": text, "industry": "personnel", "doc_type": "随便写"})
+        self.assertNotEqual(res.get("note", ""), "组织人事专检失败", res)
+
     def test_hospital_external_p0(self):
         res = tb.op_industry_check({
             "b": "我院中医特色疗法保证治愈，永不复发。",

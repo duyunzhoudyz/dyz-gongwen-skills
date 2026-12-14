@@ -6,7 +6,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 # 公立医院行业包（gongwen-hospital）
 
-医院专用文书数据密、程序严、隐私多。本 skill 负责 8 类专用文书及医保自查自纠报告、投诉答复：把用户给的数据和事实整理成指标台账，按模板搭结构，分段成稿、自检，提纲和正文首轮一次交付。指标名称和口径与官方一致，数值只用用户给的，必须由用户提供的缺了标【待补】；患者和事件当事人脱敏。
+医院专用文书数据密、程序严、隐私多。本 skill 负责 8 类专用文书及医保自查自纠报告、投诉答复、巡查自查报告：把用户给的数据和事实整理成指标台账，按模板搭结构，分段成稿、自检，提纲和正文首轮一次交付。指标名称和口径与官方一致，数值只用用户给的，必须由用户提供的缺了标【待补】；患者和事件当事人脱敏。
 
 ## 适用范围
 
@@ -21,7 +21,7 @@ license: PolyForm-Noncommercial-1.0.0
 | 党委会议、院长办公会议纪要和记录，督办清单 | gongwen-minutes |
 | 党建工作报告、书记抓党建述职、党课、对照检查材料、思想汇报 | gongwen-party |
 | 依据上级文件（如年度纠风工作要点）拆解任务、制定本院实施方案 | gongwen-implement |
-| 巡视巡察、审计、纪检监察、医保基金飞行检查反馈问题的整改（医保自查自纠报告本包写） | gongwen-rectify |
+| 巡视巡察、审计、纪检监察、医保基金飞行检查、医院巡查反馈问题的整改（医保自查自纠报告、巡查自查报告本包写） | gongwen-rectify |
 | 新闻稿、公众号推文、院内信息简报 | gongwen-brief |
 | 科室月报合并、指标计算、图表 | gongwen-data |
 | 其他文书的成稿核稿 / 排成 Word | gongwen-review / gongwen-format |
@@ -56,6 +56,7 @@ license: PolyForm-Noncommercial-1.0.0
 | 院感与安全检查整改 | 院感检查整改、安全检查整改台账、整改报告 | `zhenggai.md` | gongwen-rectify 台账、对账 |
 | 医保基金自查自纠报告 | 医保自查自纠 | `zhenggai.md` 第十部分 | 同上 |
 | 投诉答复、投诉汇总分析 | 投诉答复、投诉季度分析 | `tousu-dafu.md` | gongwen-report 台账 |
+| 大型医院巡查自查报告 | 巡查迎检、巡查自查 | `xuncha-zicha.md`（网页版见速查卡第十二部分） | gongwen-report 台账、成稿 |
 
 整改情况报告、自查报告按“报告”文种由本包成文，不交 gongwen-draft。
 
@@ -102,8 +103,8 @@ license: PolyForm-Noncommercial-1.0.0
 <!-- prompt:omit:    - 网页版没有脚本：对账、通用和行业机检改为人工对照本步第4条清单；整改类逐条核状态与台账一致，完成率按速查卡第九部分算。 -->
    - 有 Python 时运行 `python scripts/fact_diff.py 素材台账.md 正文.txt --ledger`，报出的“正文中有、台账中没有”逐条处理：算出来的数补进台账写算式，自拟的时限、次数改为常规写法或删去。
    - 整改类另做状态对账：能调用 gongwen-rectify 的用其 rectify_check；不能调用的人工核：逐条状态与台账相同，完成率按速查卡第九部分统计句算，各项之和等于问题总数。
-2. 通用机检：`python scripts/gongwen_lint.py 正文.txt --doc-type <类型>`（有禁用词加 `--banned .gongwen/禁用词.md`；综合长文加 `--fingerprint` 查句长、强制词配额与段落重心）。类型：等级评审用“自评报告”，行风自查和医保自查用“自查报告”，绩效/质量分析、RCA 用“报告”，PDCA 用“经验材料”，述职用“述职报告”，议题用“议题材料”，整改用“整改方案”或“整改报告”，投诉答复用“其他”。ELM 缺要素补写或标【待补】；EVD 强评价缺数据补材料数据或改平实，不编造。
-3. 行业机检：`python scripts/hospital_check.py 正文.txt --type <文书>`，文书取 等级评审、绩效分析、质量分析、RCA、PDCA、述职、议题、行风、整改、投诉答复（医保自查用整改，投诉汇总分析用质量分析）；拟对外的加 `--external`。P0 必改，P1 逐条判断，P2 酌情。
+2. 通用机检：`python scripts/gongwen_lint.py 正文.txt --doc-type <类型>`（有禁用词加 `--banned .gongwen/禁用词.md`；综合长文加 `--fingerprint` 查句长、强制词配额与段落重心）。类型：等级评审用“自评报告”，行风自查、医保自查和巡查自查用“自查报告”，绩效/质量分析、RCA 用“报告”，PDCA 用“经验材料”，述职用“述职报告”，议题用“议题材料”，整改用“整改方案”或“整改报告”，投诉答复用“其他”。ELM 缺要素补写或标【待补】；EVD 强评价缺数据补材料数据或改平实，不编造。
+3. 行业机检：`python scripts/hospital_check.py 正文.txt --type <文书>`，文书取 等级评审、绩效分析、质量分析、RCA、PDCA、述职、议题、行风、整改、投诉答复（医保自查用整改，巡查自查用行风，投诉汇总分析用质量分析）；拟对外的加 `--external`。P0 必改，P1 逐条判断，P2 酌情。
 <!-- /prompt:omit -->
 4. 按 `references/review-addon.md` 第一、二部分人工过一遍；没有 Python 或脚本报错的，按其第三部分搜索词人工检查，起草说明写“未运行机检，已按人工清单检查”。
 5. 机检对【待补】报 P2，保留并汇总进起草说明。
@@ -174,8 +175,8 @@ license: PolyForm-Noncommercial-1.0.0
 
 | 文件 | 何时读取 |
 |---|---|
-| `references/templates/` 下 9 个模板；`references/quick-cards.md` | 第三步搭提纲前读对应模板；网页版没有模板时按速查卡写 |
-| `references/sources.md` | 引用医保自查、按病种付费、投诉管理的文号条款时 |
+| `references/templates/` 下 10 个模板；`references/quick-cards.md` | 第三步搭提纲前读对应模板；网页版没有模板时按速查卡写 |
+| `references/sources.md` | 引用医保自查、按病种付费、投诉管理、大型医院巡查的文号条款时 |
 | `references/data-rules.md`、`references/glossary.md` | 第二步建台账；第四步写指标名称、计算、DRG 术语、不良事件分级 |
 | `references/redlines.md`、`references/review-addon.md` | 开工前、与红线冲突时；第五步自检、审稿模式 |
 | `references/profile-detail.md`、`references/calendar.md` | 读完画像后查制度依据、数据来源、医院类型差异；用户问近期要写什么 |
