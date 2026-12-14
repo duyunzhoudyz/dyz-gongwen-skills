@@ -3,7 +3,7 @@
 """面向群众文书体检（gongwen-grassroots）。
 
 适用于居民（村民）通知、告知书、倡议书、防汛防火等应急通知、村（居）务公开和公示、群消息。
-检查八件事：
+检查九件事：
 1. 要素是否齐全：称呼、时间、联系方式、落款、日期（按文书类型取舍）；
 2. 日期与星期是否一致，日期是否存在（阿拉伯数字、中文数字日期，以及“星期二（1月12日）”的写法）；
 3. 对群众的文书是否通俗：长句、公文腔词语；
@@ -13,7 +13,8 @@
 6. 转发预警时有没有写明发布单位和发布时间；
 7. 有没有引用已废止的法规（如《森林防火条例》）；
 8. 面向群众的文书中，村（社区）常见、gongwen_lint.py legal 类容易漏报的强制措施（NTC-018）：
-   取消资格或分红、要求签责任书、“不得进山”、停发扣除福利。
+   取消资格或分红、要求签责任书、“不得进山”、停发扣除福利；
+9. 日期的“日”或“月”有没有留空或用占位符（“3月 日”“3月__日”“×月×日”，NTC-023）。
 
 罚款、拘留、断水断电等一般法律表述和个人信息（身份证号、手机号）由 gongwen_lint.py 的
 legal、privacy 两类检查负责，本脚本不重复。
@@ -33,7 +34,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 KINDS = ("通知", "告知书", "倡议书", "应急通知", "公示", "群消息", "内部材料")
 
 # 基层内部材料（政务信息、迎检材料、实事/一表通报告）减负规则
@@ -100,6 +101,16 @@ DATE_LINE_RE = re.compile(
 YEAR_RE = re.compile(r"(\d{4})年")
 _MD = r"\d{1,2}|[一二三四五六七八九十]{1,3}"
 _YEAR = r"\d{4}|[〇零一二三四五六七八九]{4}"
+# 日期留空或占位（NTC-023）：“3月 日”“3月__日”“×月×日”“2026年 月 日”“×月5日”。
+# “每月5日”“3月5日”不算；回执里供手填的“　年　月　日”（年份也空着）不算。
+_DATE_PH = r"[_＿×xXＸ*＊○]+"
+_DATE_GAP = rf"(?:[ 　\t]+|[ 　\t]*{_DATE_PH}[ 　\t]*)"
+BLANK_DATE_RE = re.compile(
+    rf"(?:(?:\d{{1,2}}|[一二三四五六七八九十]{{1,3}}|{_DATE_PH})[ 　\t]*月{_DATE_GAP}日(?![常均子期间内前后用])"
+    rf"|(?:{_YEAR}|{_DATE_PH})[ 　\t]*年{_DATE_GAP}月(?![度份初底末中报均])"
+    rf"(?:{_DATE_GAP}日|[ 　\t]*(?:{_MD})[ 　\t]*日)?"
+    rf"|{_DATE_PH}[ 　\t]*月[ 　\t]*(?:{_MD})[ 　\t]*日)"
+)
 # 日期加星期：“10月20日（星期二）”“十月二十日（星期二）”“星期二（10月20日）”
 WEEKDAY_PATTERNS: Tuple["re.Pattern[str]", ...] = (
     re.compile(
@@ -179,6 +190,8 @@ BASIS_REPEALED = "《森林草原防灭火条例》第六十三条（《森林�
 BASIS_STATUTE_NAME = "references/glossary.md 第六部分（基层法规名称规范）"
 
 BASIS_ELEMENTS = "references/templates/jumin-wenshu.md；references/_shared/profiles/units/shequ.md 第八、九部分"
+BASIS_BLANK_DATE = ("references/templates/jumin-wenshu.md（时间要素）；"
+                    "references/_shared/guardrails.md 第二条第7款（成文日期按签发日填写）")
 BASIS_PLAIN = "references/_shared/profiles/units/shequ.md 第九部分（对居民说大白话）；60 字为工具约定"
 BASIS_INITIATIVE = "references/templates/jumin-wenshu.md（倡议书邀请自愿参与，不带强制性）"
 BASIS_GROUP = "references/_shared/profiles/units/shequ.md 第八部分第 3 条；300 字为工具约定"
@@ -433,6 +446,27 @@ class Checker:
         if not has_date:
             self.add("NTC-005", "P1", "要素", last_line, self.body[-1][1] if self.body else "",
                      "末尾没有成文日期", "落款下一行写成文日期，如“2026年10月16日”", BASIS_ELEMENTS)
+
+    # 一之二、日期留空或占位 ---------------------------------------------------
+    def check_blank_date(self) -> None:
+        tail_numbers = {n for n, _t in self.body[-4:]} if len(self.body) > 1 else set()
+        for number, text in self.body:
+            clean = TODO_RE.sub("", text).strip()
+            match = BLANK_DATE_RE.search(clean)
+            if not match:
+                continue
+            # 落款处的成文日期（整行只有一个以年份开头的日期）：起草时可以留空，发出前要补
+            if (number in tail_numbers and nonspace_len(clean) <= 14
+                    and re.match(rf"(?:{_YEAR}|{_DATE_PH})[ 　\t]*年", clean)):
+                self.add("NTC-023", "P1", "日期", number, match.group(0),
+                         "成文日期的“日”或“月”还空着",
+                         "发出、张贴前按签发日补齐；起草阶段留空的，在起草说明写“成文日期按签发日填写”",
+                         BASIS_BLANK_DATE)
+            else:
+                self.add("NTC-023", "P1", "日期", number, match.group(0),
+                         "日期的“日”或“月”留空或用了占位符，收到的人没法按时间行动",
+                         "补上具体日期；用户没提供的写【待补：日期】，不留空格、下划线或“×”",
+                         BASIS_BLANK_DATE)
 
     # 二、日期与星期 ---------------------------------------------------------
     def check_weekday(self) -> None:
@@ -787,6 +821,7 @@ class Checker:
     def run(self) -> None:
         if self.kind != "内部材料":
             self.check_elements()
+            self.check_blank_date()
         self.check_weekday()
         self.check_plain()
         self.check_initiative()
@@ -847,7 +882,7 @@ def render_text(result: Dict[str, Any]) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="notice_check.py",
-        description="面向群众文书体检：要素、日期与星期、通俗程度、倡议书语气、公示期限、预警来源、已废止法规、"
+        description="面向群众文书体检：要素、日期与星期、日期留空、通俗程度、倡议书语气、公示期限、预警来源、已废止法规、"
                     "村（社区）常见的强制措施。",
         epilog="退出码：0 正常；1 使用 --strict 且存在 P0；2 输入错误。罚款、拘留等法律表述和个人信息请用 gongwen_lint.py 检查。",
     )

@@ -104,6 +104,9 @@ AI 起草的公文常带固定腔调：宏大开头、空泛总括、段尾拔�
 1. 再跑一次机检（命令同第二步，文件换成改稿），确认 P1 已清零或每条有保留理由，新增的 style 类命中项一律改掉；再按 `references/rewrite-guide.md` 第五部分第 4 款逐段扫残留模式，并逐句扫口号短语，改写成做了什么、对谁、结果如何的写实表述。
 2. 运行 `python scripts/change_guard.py <原稿> <改稿> --json`（要求结构不动的加 `--keep-structure`）。CHG-001（P0 事实变化）逐条处理：事实改动的恢复原稿写法；表达调整的（去掉强调引号、删句后重复数字少了一处、脱敏替换）在说明中写明；CHG-004（结构变化）结构不动时必须恢复；CHG-003（无规则依据的改动）按需列入说明。
 3. change_guard 不比对责任分工、时限、义务强度，人名、单位名和序号结构也可能漏，对照第一步清单人工逐项核。
+<!-- prompt:omit -->
+   - Word 修订稿：原稿是 .docx、用户要“带修订痕迹”“在 Word 里看改了哪里”的，核对完成后运行 `python scripts/revise_docx.py <原稿.docx> <改稿.txt> --json`，输出“原名-修订.docx”（原稿不动），在 Word、WPS 的“审阅”里可逐条接受或拒绝。`self_check` 须为“通过”；`fact_changes` 逐条对应说明；`not_written`（域代码、图片、表格行列变化等未写入处）逐条告知用户手工处理；退出码 3 表示原稿已带修订，请用户先在 Word 里全部接受或拒绝后再来。
+<!-- /prompt:omit -->
 4. 没有 Python 时，按 `references/rewrite-guide.md` 第五部分逐段对照原稿自查，注明“未运行机检和事实比对，已人工逐段核对”。
 
 ## 输出规范
@@ -169,3 +172,4 @@ Agent 环境下，先在对话开头贴出改后全文，同时把同一份正�
 | `references/_shared/profiles/roles.md` | 确定角色模式；无画像降级 |
 | `scripts/gongwen_lint.py` | 诊断和复检 |
 | `scripts/change_guard.py` | 复检 |
+| `scripts/revise_docx.py` | 输出 Word 修订稿 |

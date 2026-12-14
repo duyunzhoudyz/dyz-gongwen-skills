@@ -791,5 +791,49 @@ class ConnectorPairMaskTest(K12TestCase):
         self.assertEqual([i for i in report["issues"] if i["id"] == "K12-G04"], [])
 
 
+class KindergartenRuleTest(K12TestCase):
+    """K12-G11：幼儿园材料中直接测查幼儿或小学化表述，P1 提示人工确认（教基〔2022〕1号）。"""
+
+    HIT = (
+        "要求大班幼儿识字量达到300字。",
+        "本学期对幼儿进行了一次数学能力测试。",
+        "幼儿园中班每天布置书面作业。",
+        "保教工作中增设拼音课，每周两节。",
+    )
+    MISS = (
+        "严禁直接测查幼儿能力和发展水平。",
+        "幼儿园不得提前教授拼音。",
+        "幼儿园不提前教授小学阶段的课程内容。",
+        "坚决纠正幼儿园小学化倾向，不搞拼音教学。",
+        "小学一年级开展拼音教学。",
+        "大班下学期开展幼小衔接活动，组织幼儿参观小学。",
+        "图画书人均不少于10册，幼儿园不使用幼儿教材。",
+    )
+
+    def _g11(self, text, stage="义务教育"):
+        p = self.write("kg.txt", text + "\n")
+        return [i for i in k12_check.check_general(p, stage)["issues"] if i["id"] == "K12-G11"]
+
+    def test_hits_are_p1_in_every_stage(self):
+        for s in self.HIT:
+            for stage in k12_check.STAGES:
+                with self.subTest(s=s, stage=stage):
+                    self.assertEqual([i["level"] for i in self._g11(s, stage)], ["P1"])
+
+    def test_negated_or_non_kindergarten_not_reported(self):
+        for s in self.MISS:
+            with self.subTest(s=s):
+                self.assertEqual(self._g11(s), [])
+
+    def test_catalog_lists_g11_for_general_only(self):
+        rules = {r["id"]: r for r in k12_check.rule_catalog()["rules"]}
+        self.assertEqual(rules["K12-G11"]["stage_levels"], {"general": dict.fromkeys(k12_check.STAGES, ["P1"])})
+        self.assertIn("人工确认", rules["K12-G11"]["condition"])
+
+    def test_parents_entry_unaffected(self):
+        p = self.write("kg_parents.txt", self.HIT[0] + "\n")
+        self.assertNotIn("K12-G11", {i["id"] for i in k12_check.check_parents(p)["issues"]})
+
+
 if __name__ == "__main__":
     unittest.main()

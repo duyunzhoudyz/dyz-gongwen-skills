@@ -110,6 +110,9 @@ license: PolyForm-Noncommercial-1.0.0
 4. 提法只标记不替换；隐私 P0 改脱敏写法，在“保密提示”中写明；重写段落、补写内容、通篇改文风的不在本步做，建议转交。
 5. 输出修改后全文（纯文本公文体），之后是 `【起草说明】`（不超过 5 行、每行一句）：修改说明、保密提示等，没有内容的省略。Agent 环境写入同目录的只含正文的 `正文-核改.txt`，已存在时加 `-v2`。
 6. 有 Python 环境时运行 `python scripts/change_guard.py <原稿> <改稿> --json`（用户要求结构不动的加 `--keep-structure`）：CHG-001（事实变化）每项都要对应修改说明中的某条修改（如成文日期写法、脱敏），对应不上的退回原文；CHG-004（结构变化）在结构不动时恢复；CHG-003（无规则依据的改动）按需列入修改说明。不能运行时人工核对两稿的数字、日期、人名、文号、书名号和引号内容，写明“未运行脚本核对，已人工核对”。
+<!-- prompt:omit -->
+7. Word 修订稿：原稿是 .docx、用户要“带修订痕迹”“在 Word 里看改了哪里”的，核对完成后运行 `python scripts/revise_docx.py <原稿.docx> 正文-核改.txt --json`，输出“原名-修订.docx”（原稿不动），在 Word、WPS 的“审阅”里可逐条接受或拒绝。`self_check` 须为“通过”；`fact_changes` 逐条对应修改说明；`not_written`（域代码、图片、表格行列变化等未写入处）逐条告知用户手工处理；退出码 3 表示原稿已带修订，请用户先在 Word 里全部接受或拒绝后再来。只要批注不改正文的，仍按核稿意见交 gongwen-format 写批注。
+<!-- /prompt:omit -->
 
 ## 输出规范
 
@@ -151,3 +154,4 @@ license: PolyForm-Noncommercial-1.0.0
 | `references/_shared/style/` | output-format.md（改后全文、起草说明、交接卡与转交）；ai-tone.md、defensive.md（AI 腔和防御性表述） |
 | `references/_shared/profiles/` | roles.md 确定角色模式；units/ 下为单位画像细节 |
 | `scripts/gongwen_lint.py`、`scripts/change_guard.py` | 第三步机检；第七步核对改稿前后事实 |
+| `scripts/revise_docx.py` | 输出 Word 修订稿 |

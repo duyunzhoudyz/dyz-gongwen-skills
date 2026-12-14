@@ -5,7 +5,7 @@ dyz-gongwen-skills 一键安装脚本（Windows PowerShell 5.1 及以上）
   powershell -ExecutionPolicy Bypass -File .\install.ps1                    # 安装到本机探测到的全部 Agent 工具
   powershell -ExecutionPolicy Bypass -File .\install.ps1 -WhatIf            # 只演练，不写入任何文件
   powershell -ExecutionPolicy Bypass -File .\install.ps1 -InstallDeps       # 同时安装排版依赖
-  powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital    # 加装行业包（可选 hospital、university、k12、soe、grassroots、all）
+  powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital    # 加装行业包或专项包（可选 hospital、university、k12、soe、grassroots、reply、all）
   powershell -ExecutionPolicy Bypass -File .\install.ps1 --target qwen      # 只装到指定工具
   powershell -ExecutionPolicy Bypass -File .\install.ps1 --uninstall        # 列出可卸载的 skill，加 --yes 才删除
   powershell -ExecutionPolicy Bypass -File .\install.ps1 --doctor           # 只读体检：装了哪些、哪一版、是否完整

@@ -178,6 +178,14 @@ WORKBUDDY_CARDS = {
         ('写个整改方案', '巡察反馈怎么整改', '写份自查报告'),
         ('Write a rectification plan', 'Draft a self-inspection report', 'Review this draft'),
     ),
+    'gongwen-reply': (
+        '公文-办理答复',
+        'Gongwen - Official Replies',
+        '代表建议与提案答复、信访告知与处理意见、信息公开答复、12345 工单回复，查救济告知和法定期限。',
+        'Draft replies to deputy proposals, petition handling opinions, information disclosure responses and hotline tickets, checking remedies and statutory deadlines.',
+        ('写个人大代表建议答复函', '信访事项处理意见书', '12345工单怎么回复'),
+        ('Draft a reply to a deputy proposal', 'Write a petition handling opinion', 'Review this draft'),
+    ),
     'gongwen-report': (
         '公文-总结汇报',
         'Gongwen - Summaries and Reports',
@@ -808,7 +816,12 @@ def plan(skills, channel, records):
             if required not in pkg.files:
                 raise BuildError(f"{skill.name} 缺少 {required}")
         if config.context and pkg.name not in ctx["cards"]:
-            raise missing_red_material(f" {records / 'packages.json'} 里的 {pkg.name} 投稿信息")
+            # 新技能尚未在 RedSkill 平台投稿，没有投稿记录可沿用：本渠道跳过，投稿须由维护者在平台完成。
+            # packages.json 整体缺失时 red_context 已报错，不会走到这里。
+            counts["未投稿跳过"] += 1
+            print(f"提示：{channel} 跳过 {pkg.name}（{records / 'packages.json'} 中没有它的投稿信息，"
+                  f"需由维护者先在平台投稿）", file=sys.stderr)
+            continue
         for rule in config.rules:
             rule(pkg, ctx)
         verify_references(pkg)

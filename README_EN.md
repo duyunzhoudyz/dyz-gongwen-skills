@@ -6,7 +6,7 @@
 
 # dyz-gongwen-skills · Chinese Official Document (公文) Skills
 
-22 AI skills for writing Chinese official documents (公文, *gongwen*) in government agencies, schools, public institutions, and enterprises: drafts use only the facts you provide, format Word files to the GB/T 9704 national standard, run 13 categories of automated lint checks, and stop on classified markings. Works across 7 coding agents, web LLM chat prompts, and air-gapped intranet workstations.
+23 AI skills for writing Chinese official documents (公文, *gongwen*) in government agencies, schools, public institutions, and enterprises: drafts use only the facts you provide, format Word files to the GB/T 9704 national standard, run 13 categories of automated lint checks, and stop on classified markings. Works across 7 coding agents, web LLM chat prompts, and air-gapped intranet workstations.
 
 Author: [duyunzhoudyz](https://github.com/duyunzhoudyz) · Free for personal and non-commercial use; commercial use requires prior authorization; keep this attribution when redistributing.
 
@@ -15,8 +15,8 @@ If this project solves a real problem for you, leave a [Star](https://github.com
 [![GitHub stars](https://img.shields.io/github/stars/duyunzhoudyz/dyz-gongwen-skills?style=flat&logo=github&label=Stars)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/stargazers)
 [![CI](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/duyunzhoudyz/dyz-gongwen-skills/actions/workflows/ci.yml)
 [![License: PolyForm NC](https://img.shields.io/badge/License-PolyForm%20NC%201.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.1-orange)](CHANGELOG.md)
-[![Skills](https://img.shields.io/badge/skills-22-brightgreen)](#skill-map)
+[![Version](https://img.shields.io/badge/version-1.4.0-orange)](CHANGELOG.md)
+[![Skills](https://img.shields.io/badge/skills-23-brightgreen)](#skill-map)
 [![Platforms](https://img.shields.io/badge/platforms-7%20Agent%20tools%20%7C%20web%20LLM%20%7C%20intranet-lightgrey)](#quick-start)
 
 [Quick start](#quick-start) · [Air-gapped intranet](#xinchuang-and-air-gapped-intranets-offline-use) · [Skill map](#skill-map) · [What to say](#what-to-say) · [Results](#results) · [FAQ](#faq) · [Community](#community-and-contact)
@@ -52,7 +52,7 @@ If this project solves a real problem for you, leave a [Star](https://github.com
 
 ## What this is, and how it differs from plain AI drafting
 
-dyz-gongwen-skills is a suite of 22 Chinese official-document (*gongwen*, 公文) writing skills: 17 core skills and 5 sector packs. In Chinese public administration and institutional work, *gongwen* genres follow strict rules on administrative hierarchy (upward, parallel, or downward routing), terminology, punctuation, numbering, and GB/T 9704-2012 page layout. Installed in coding agents such as Claude Code, Codex, or Cursor, these skills take plain-language requests and handle drafting, revision, compliance proofreading, and Word/HTML formatting; without an agent tool, you can paste the standalone prompts into web chat models (DeepSeek, Doubao, Kimi) or an on-premises intranet LLM.
+dyz-gongwen-skills is a suite of 23 Chinese official-document (*gongwen*, 公文) writing skills: 17 core skills, 5 sector packs, and 1 specialty pack. In Chinese public administration and institutional work, *gongwen* genres follow strict rules on administrative hierarchy (upward, parallel, or downward routing), terminology, punctuation, numbering, and GB/T 9704-2012 page layout. Installed in coding agents such as Claude Code, Codex, or Cursor, these skills take plain-language requests and handle drafting, revision, compliance proofreading, and Word/HTML formatting; without an agent tool, you can paste the standalone prompts into web chat models (DeepSeek, Doubao, Kimi) or an on-premises intranet LLM.
 
 How this differs from asking a general-purpose LLM to write directly:
 
@@ -64,12 +64,12 @@ How this differs from asking a general-purpose LLM to write directly:
 | Administrative stance | Hedged wording ("may", "consider") and tacked-on disclaimers | Calibrates phrasing to upward, parallel, or downward administrative routing; puts items needing verification into a separate drafting note outside the document body |
 | Confidentiality | No interception | Stops and alerts on classification marks or "internal document" (`内部资料`) / "work secret" (`工作秘密`) labels; prompt editions and the offline bundle work on air-gapped intranets |
 | Workflow weight | Treats every document weight the same | One-step output for routine notices under 1,000 Chinese characters; standard drafts run script linting first and add polishing or review only when thresholds fire; high-stakes filings go through an eight-gate review |
-| Organizational rules | Generic templates | 7 organization profiles, 5 role modes, and 5 sector packs with dedicated compliance scripts (39 rules for hospitals, 40 checks for SOEs, 38 rules for K-12 schools, 11 rules for universities, etc.) |
+| Organizational rules | Generic templates | 7 organization profiles, 5 role modes, 5 sector packs, and a government-reply specialty pack, each with dedicated compliance scripts (42 rules for hospitals, 40 checks for SOEs, 39 rules for K-12 schools, 12 rules for universities, 12 rules for official replies, etc.) |
 
 Verifiable evidence in the repository:
 
 - Traceable rules: every layout, punctuation, and numeral rule cites its clause number in [shared/rules/](shared/rules/); the lint engine runs 13 check categories across 41 document types ([gongwen_lint.py](shared/scripts/gongwen_lint.py)).
-- Tests: 3,224 unit tests pass across the repository (1 Windows symlink test skipped), and CI enforces skill validation, unit tests, and zero-egress static auditing.
+- Tests: 3,317 unit tests pass across the repository (1 Windows symlink test skipped), and CI enforces skill validation, unit tests, and zero-egress static auditing.
 - Benchmarks: across 372 test cases and 2,671 checks in the v1.0 benchmark, universal check pass rate reached 99.1% with skills vs. 68.7% without; head-to-head comparisons against 8 similar GitHub projects are in [Results](#results).
 - Air-gapped operation: the Xinchuang local toolbox binds only to `127.0.0.1`, makes no network requests, and retains no document text; all offline scripts pass automated code-level zero-egress auditing (`security_audit.py --strict`, blocking any networking code on commit); an 8-case guardrail smoke test passed 8/8 on `deepseek-chat` in both injection modes.
 - Stated limitations: real-hardware acceptance on Kylin OS and UnionTech UOS is not yet complete; benchmark judges are LLMs instead of human reviewers; personal-name detection is heuristic. Details in [Results](#results) and [FAQ](#faq).
@@ -82,13 +82,14 @@ How to use it in three steps: install for your environment (or copy a prompt), s
 
 ### Pick your workflow in 30 seconds
 
-You do not need to memorize all 22 skills. Match what you are working on right now:
+You do not need to memorize all 23 skills. Match what you are working on right now:
 
 | What you need right now | Simplest route |
 |---|---|
 | A short meeting or administrative notice, approval reply, inter-agency letter, or sign-off memo (under 1,000 Chinese chars) | Describe the task directly: `gongwen-draft` runs the fast path in one step. For printing or chat sharing, use `gongwen-format` to build a single-file HTML page (zero dependencies; print, save as PDF, or copy directly in a browser) |
 | A longer work summary, speech, research report, experience write-up, or Party document | Describe the task directly: `gongwen-report`, `gongwen-speech`, or `gongwen-party` drafts and runs lint checks, adding polishing or review only when checks exceed thresholds (personal duty or self-examination drafts output an outline first when first-hand examples are missing) |
 | An existing AI-generated draft that needs cleanup before use | Ask to strip AI tone and check the draft: it runs `gongwen-direct` -> `gongwen-humanize` -> `gongwen-review` |
+| An original Word file where your supervisor needs to see exactly what changed | Ask for tracked changes: `gongwen-polish`, `gongwen-humanize`, `gongwen-direct`, or `gongwen-review` writes the edits as native Word revisions you can accept or reject one by one under Review in Word or WPS (the original file is left untouched; for comments without editing the text, use `gongwen-format`) |
 | A formal red-header Word file for sign-off or archiving | Run `gongwen-review` before sign-off, then use `gongwen-format` to generate a GB/T 9704 `.docx` (reports missing fonts upfront without silent substitution) |
 | No local install, or an air-gapped intranet workstation | For web LLMs, copy a single-chat bundle from [dist/prompts-bundles/](dist/prompts-bundles/). On intranet PCs, extract the offline bundle and double-click `xinchuang/启动工具箱.bat` (or `xinchuang/启动工具箱.sh` on Linux) to use the browser toolbox |
 
@@ -112,7 +113,7 @@ Skills directory paths for Trae and CodeBuddy have not yet been fully verified. 
 
 ### Option 1: One-line install script (Windows, macOS, Linux)
 
-> Download tip for slow connections or machines without Git: open [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) and download `dyz-gongwen-skills-offline-1.3.1.zip` (or click green `Code -> Download ZIP` at the top of this page), extract it, and run the final install command inside the extracted folder.
+> Download tip for slow connections or machines without Git: open [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) and download `dyz-gongwen-skills-offline-1.4.0.zip` (or click green `Code -> Download ZIP` at the top of this page), extract it, and run the final install command inside the extracted folder.
 
 Windows (type `powershell` in the folder address bar, press Enter, and paste):
 
@@ -161,8 +162,8 @@ No command line required. Open one of the directories below and paste the file c
 | Chat scenario | Directory | Notes |
 |---|---|---|
 | Complete drafting, de-AI-tone cleanup, and proofreading in a single chat | [dist/prompts-bundles/](dist/prompts-bundles/) | 4 single-chat bundles (statutory *gongwen*, general reports, editing & proofreading, policy implementation & rectification) so you do not have to switch chats |
-| Intranet model with a 4K to 8K system-prompt character limit | [dist/prompts-lite/](dist/prompts-lite/) | 22 hand-trimmed compact prompts, each `<=4,000` Chinese characters |
-| Full per-skill rules and regulatory clause citations | [dist/prompts/](dist/prompts/) | 22 complete prompts (~26,000 to 29,000 characters each); start with `gongwen.md` and paste the handoff card when moving to the next skill |
+| Intranet model with a 4K to 8K system-prompt character limit | [dist/prompts-lite/](dist/prompts-lite/) | 23 hand-trimmed compact prompts, each `<=4,000` Chinese characters |
+| Full per-skill rules and regulatory clause citations | [dist/prompts/](dist/prompts/) | 23 complete prompts (~20,000 to 29,000 characters each); start with `gongwen.md` and paste the handoff card when moving to the next skill |
 
 ### Option 5: Let your agent install it
 
@@ -170,13 +171,13 @@ Send the prompt below to your agent (replace `gongwen-hospital` on the last line
 
 ```text
 Please install the core skills from the skills/ directory of https://github.com/duyunzhoudyz/dyz-gongwen-skills into your skills directory.
-Among them, gongwen-grassroots, gongwen-hospital, gongwen-university, gongwen-k12, and gongwen-soe are sector packs;
+Among them, gongwen-grassroots, gongwen-hospital, gongwen-university, gongwen-k12, and gongwen-soe are sector packs, and gongwen-reply is a specialty pack;
 install only gongwen-hospital for now, and tell me which skills are available when finished.
 ```
 
 ### Installing sector packs
 
-Sector packs install on top of the core skills. Using the public hospital pack as an example, copy the command matching your setup:
+Sector packs (hospital, university, k12, soe, grassroots) and the government-reply specialty pack (reply) install on top of the core skills. Using the public hospital pack as an example, copy the command matching your setup:
 
 ```text
 /plugin install gongwen-hospital@dyz-gongwen-skills
@@ -190,7 +191,7 @@ bash install.sh --pack hospital
 powershell -ExecutionPolicy Bypass -File .\install.ps1 --pack hospital
 ```
 
-The install script accepts multiple packs (`--pack hospital --pack soe`) or `--pack all` for all five; web LLM users can copy the matching file from `dist/prompts/` or `dist/prompts-lite/` (such as `gongwen-hospital.md`).
+The install script accepts multiple packs (`--pack hospital --pack soe`); available values are `hospital`, `university`, `k12`, `soe`, `grassroots`, and `reply`, or `--pack all` for all of them. Web LLM users can copy the matching file from `dist/prompts/` or `dist/prompts-lite/` (such as `gongwen-hospital.md` or `gongwen-reply.md`).
 
 ### Upgrading from an older version
 
@@ -257,7 +258,7 @@ If you added your own templates, notes, or other files inside an installed skill
 
 Adaptation status, stated plainly: offline and zero-dependency adaptation plus local self-testing are complete; real-hardware acceptance testing on Kylin OS and UnionTech UOS has not yet been completed.
 
-Built for domestic Chinese OS environments (*Xinchuang* / 信创), government intranets, and office PCs where autonomous coding agents are disallowed: every operation is triggered manually by the user, with no background daemon and no outbound network traffic. Download `dyz-gongwen-skills-offline-1.3.1.zip` from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (or obtain it from your internal IT shared drive), extract it, and run the command for your scenario.
+Built for domestic Chinese OS environments (*Xinchuang* / 信创), government intranets, and office PCs where autonomous coding agents are disallowed: every operation is triggered manually by the user, with no background daemon and no outbound network traffic. Download `dyz-gongwen-skills-offline-1.4.0.zip` from [Releases](https://github.com/duyunzhoudyz/dyz-gongwen-skills/releases) (or obtain it from your internal IT shared drive), extract it, and run the command for your scenario.
 
 #### Office staff: launch the zero-network local toolbox
 
@@ -286,7 +287,7 @@ python3 skills/gongwen-format/scripts/ofd_check.py output.ofd
 Workstations with no Python installed and WPS macros disabled (zero commands):
 
 - Formatting: double-click any of the 5 blank GB/T 9704 `.docx` templates in [xinchuang/templates/](xinchuang/templates/) (plain, red-header letterhead, minutes, internal sign-off memo, general report) and paste your text; if macros are permitted, use `skills/gongwen-format/assets/wps_gongwen_macro.js`; Linux font names and WPS menu paths are mapped in `skills/gongwen-format/references/xinchuang.md`.
-- Drafting: copy a prompt from [dist/prompts-bundles/](dist/prompts-bundles/) (4 single-chat bundles) or [dist/prompts-lite/](dist/prompts-lite/) (22 compact prompts `<=4,000` chars) into your organization's intranet LLM chat.
+- Drafting: copy a prompt from [dist/prompts-bundles/](dist/prompts-bundles/) (4 single-chat bundles) or [dist/prompts-lite/](dist/prompts-lite/) (23 compact prompts `<=4,000` chars) into your organization's intranet LLM chat.
 
 <details>
 <summary><strong>IT administrators: offline bundle build, security intake check, guardrail smoke test, and intranet RAG deployment (click to expand)</strong></summary>
@@ -339,7 +340,7 @@ Uninstall: if installed via Option 1 or `tools/install.py`, append `--uninstall`
 
 ## Skill map
 
-17 core skills install together in one plugin; 5 sector packs install separately on demand. All 22 skills are currently rated `Stable`.
+17 core skills install together in one plugin; 5 sector packs and 1 specialty pack install separately on demand. The specialty pack `gongwen-reply`, new in v1.4.0, is rated `Beta`; the other 22 skills are rated `Stable`.
 
 <details>
 <summary>Criteria for Stable vs. Beta</summary>
@@ -397,6 +398,12 @@ Full instructions for each skill live in its directory under `SKILL.md` (read by
 | [`gongwen-k12`](skills/gongwen-k12/) | Primary & secondary schools (K-12): semester plans and summaries, education-supervision self-assessments, parent-meeting talks, student report-card comments, letters to parents | "Semester work plan or summary", "Supervision self-assessment", "Parent-meeting remarks", "End-of-term comments for the whole class", "School-break letter to parents" | Stable |
 | [`gongwen-soe`](skills/gongwen-soe/) | State-owned enterprises (SOEs): "Three Majors and One Large" (`三重一大`: major decisions, major appointments, major projects, large-sum capital use) agenda items, board proposals, GM-office minutes, ESG reports, compliance management reports | "`三重一大` agenda materials", "Board proposal", "Compile board resolutions", "Operating performance analysis", "Compile an ESG report" | Stable |
 
+**Specialty pack** (installed separately)
+
+| Skill | What it does | Trigger scenarios | Maturity |
+|---|---|---|---|
+| [`gongwen-reply`](skills/gongwen-reply/) | Official replies: responses to people's congress deputies' suggestions and CPPCC proposals, petition (`信访`) acceptance notices and handling opinions, review/re-review opinions, government information disclosure replies (including correction notices), 12345 hotline tickets and online message replies; dedicated checks `RPL-001` to `RPL-012` cover remedy notices, statutory deadlines, committed timelines, and personal information | "Reply to a deputy's suggestion", "Reply to a CPPCC proposal", "Write a petition handling opinion", "Information disclosure reply", "Respond to a 12345 ticket" | Beta |
+
 ---
 
 ## What to say
@@ -417,6 +424,7 @@ You do not need to name a skill. Send your request in Chinese directly:
 | "For the university teaching audit, draft the 'teaching resources and utilization' section of our college report per the attached rubric." | `gongwen-university` sector pack |
 | "A subsidiary capital injection goes to next week's Party committee meeting under `三重一大`. Prepare both the agenda brief and draft resolution." | `gongwen-soe` sector pack |
 | "Water service in our community will be shut off next Tuesday for pipe maintenance. Write a printed building-entrance notice plus a short group-chat message for residents." | `gongwen-grassroots` sector pack |
+| "The 12345 hotline sent us a ticket about a broken streetlight. It has been fixed; write the reply and the platform's handling-result entry." | `gongwen-reply` specialty pack |
 
 More usage examples are in the `README.md` inside each skill directory.
 
@@ -428,7 +436,7 @@ For coding agents and developers navigating the repository. Agents should read t
 
 ```text
 dyz-gongwen-skills/
-├── skills/                  # 22 skills, each with SKILL.md, README.md, references/, scripts/, evals/
+├── skills/                  # 23 skills, each with SKILL.md, README.md, references/, scripts/, evals/
 ├── shared/                  # Cross-skill rules, style guides, and scripts
 │   ├── rules/               # Regulatory clauses, normative terms (normative-terms.md), etc.
 │   ├── style/               # Prose engine, 6 rhythm exemplars, 300-doc corpus baseline.md
@@ -436,8 +444,8 @@ dyz-gongwen-skills/
 │   ├── scripts/             # Lint engine gongwen_lint.py, name detector gw_names.py, etc.
 │   └── guardrails.md        # Six writing guardrails
 ├── dist/                    # Web-chat and intranet deliverables (built by tools/build_prompts.py)
-│   ├── prompts/             # 22 full standalone prompts
-│   ├── prompts-lite/        # 22 compact prompts (<=4,000 chars each)
+│   ├── prompts/             # 23 full standalone prompts
+│   ├── prompts-lite/        # 23 compact prompts (<=4,000 chars each)
 │   ├── prompts-bundles/     # 4 single-chat all-in-one prompt bundles
 │   └── rag-kb/              # 16-file, 462-chunk RAG knowledge base for Dify/FastGPT/MaxKB/Coze
 ├── xinchuang/               # Xinchuang domestic-OS and air-gapped intranet adaptation
@@ -447,7 +455,7 @@ dyz-gongwen-skills/
 │   └── 启动工具箱.sh/.bat/.desktop
 ├── tools/                   # install.py installer, build_prompts.py builder, validate.py, security_audit.py
 ├── evals/                   # bench/ full eval, compete/ head-to-head eval, xinchuang/ smoke eval, results/
-├── tests/                   # Unit test suite (3,224 tests)
+├── tests/                   # Unit test suite (3,317 tests)
 ├── examples/                # 6 end-to-end runnable walkthroughs (A to F)
 ├── docs/                    # Architecture design, authoring specs, eval guides, release notes
 ├── install.ps1 / install.sh # One-line installers (Windows / macOS / Linux)
@@ -583,6 +591,7 @@ No literary polish or coding background is required, as long as you draft Chines
 - Staff writers in government agencies and public institutions: handling high volumes of notices, requests, reports, letters, and minutes under tight deadlines where genre choice, layout, and administrative register cannot slip.
 - Mid-level managers drafting their own materials: speeches, annual duty reports, and work plans, getting structured outlines first instead of fabricated personal anecdotes when source notes are thin.
 - Staff in public hospitals, universities, K-12 schools, SOEs, and townships/communities: dedicated sector packs guard domain-specific terminology and compliance red lines (hospital DRG/CMI metrics and patient redaction, university two-tier issuance routing and blind-review proposal checks, K-12 score-ranking bans and local student-name redaction, SOE `三重一大` prior-review procedures, grassroots resident notices without ultra vires penalty threats); see [Skill map](#skill-map) for covered genres.
+- Staff handling replies to deputies' suggestions, CPPCC proposals, petitions, government information disclosure requests, and 12345 hotline tickets: the `gongwen-reply` specialty pack (`Beta`) checks remedy notices, statutory deadlines, committed timelines, and personal information.
 - Anyone tired of fixing raw AI drafts by hand: fabricated numbers, buzzword-heavy AI prose, broken Word formatting, and "for reference only" disclaimers scattered across every page.
 
 ---
@@ -591,7 +600,7 @@ No literary polish or coding background is required, as long as you draft Chines
 
 **1. What is this project, and does it cost money?**
 
-dyz-gongwen-skills is a suite of Chinese official-document writing skills for staff writers in government agencies, public institutions, and SOEs; v1.3.1 ships 22 skills plus the Xinchuang zero-network local toolbox (all prompts and generated documents are in Chinese). The repository is source-available under the PolyForm Noncommercial License 1.0.0 (source available, not OSI-approved open source): free for personal and non-commercial use, while commercial use requires prior authorization from the author.
+dyz-gongwen-skills is a suite of Chinese official-document writing skills for staff writers in government agencies, public institutions, and SOEs; v1.4.0 ships 23 skills plus the Xinchuang zero-network local toolbox (all prompts and generated documents are in Chinese). The repository is source-available under the PolyForm Noncommercial License 1.0.0 (source available, not OSI-approved open source): free for personal and non-commercial use, while commercial use requires prior authorization from the author.
 
 **2. Can I use it without Claude?**
 
@@ -619,16 +628,26 @@ Further notes are in [使用须知](使用须知.md) (in Chinese).
 
 ## Releases and roadmap
 
-Current version: `v1.3.1` (2026-12-03). Previous release: `v1.3.0` (2026-11-27). Full release history: [CHANGELOG.md](CHANGELOG.md).
+Current version: `v1.4.0` (unreleased). Previous release: `v1.3.1` (2026-12-03). Full release history: [CHANGELOG.md](CHANGELOG.md).
+
+<details>
+<summary>v1.4.0 changes (unreleased)</summary>
+
+- Word tracked changes: new `revise_docx.py` lets `gongwen-polish`, `gongwen-humanize`, `gongwen-direct`, and the direct-edit mode of `gongwen-review` write a revised draft into a `.docx` original as native Word revisions (`w:ins`/`w:del`) that can be accepted or rejected one by one under Review in Word or WPS; the original is left untouched and the output is saved as `<name>-修订.docx`, using only the Python standard library. Edits are diffed character by character with numbers kept as whole tokens; every change goes through a fact diff, and the file is written only if replaying "accept all = revised draft" and "reject all = original" both pass; paragraphs with field codes, images, hyperlinks, and similar content are skipped and listed for manual handling. `gongwen-format` still writes comments only.
+- Government-reply specialty pack `gongwen-reply` (`Beta`): 7 templates covering replies to deputies' suggestions and CPPCC proposals, petition acceptance notices and handling opinions, review/re-review opinions, government information disclosure replies, and 12345 tickets and online messages; dedicated checks `RPL-001` to `RPL-012` cover remedy notices, statutory deadlines, committed timelines, and personal information; install with `--pack reply`, with full and compact prompt editions included. The suite grows from 22 to 23 skills.
+- Sector-pack gap filling: hospital rules 39 -> 42 (new complaint-reply genre, engine 1.3.6), university 11 -> 12 (flags employment rates without a statistical reference date), K-12 38 -> 39 (direct testing of young children, primary-school-style kindergarten content), grassroots adds `NTC-023` (blank issue date), SOE unchanged at 40 checks; templates updated in each pack, with sources logged in each pack's `references/sources.md`.
+- Installer adds a read-only `--doctor` health check; offline wheels add Python 3.13; CI adds Python 3.9 and 3.13 unit-test jobs; the feedback form's license wording was corrected and Discussions reopened.
+
+</details>
 
 <details>
 <summary>v1.3.0 changes</summary>
 
 - Classified-content gate hardened: the lightweight fast path no longer skips classification scanning; `secret_check.py` detects standalone and term-bearing classification marks, header/footer marks, markings such as `此件机密` ("this copy is secret") or `保密期限：10年` ("retention period: 10 years"), and trade-secret labels without false-flagging policy enumerations; the gate, general linter rules `PRI-005`/`PRI-006`, and org profile rules are generated from a single pattern source verified by a three-way consistency test (5 documented exception classes remain, such as quoted examples; see `CHANGELOG.md`). Standalone classification words on table or ledger rows are blocked for manual review.
 - Personal-name detection rebuilt as a shared module (`gw_names.py`) across the hospital, SOE, and K-12 checkers (anchor + candidate scoring, high confidence -> P0, low confidence -> P1), masking matched names in excerpts as `〔姓名N〕`. Clause-level exemptions and procedural-inversion rules are unified across the hospital and SOE packs on a conservative basis: disposal exemptions look only at the hit clause, source exemptions look at the hit clause and the immediately preceding clause, and "already executed + submitted for deliberation" combinations emit a P1 prompt while P0 is reserved for explicit phrases such as "started construction ahead of approval, completing procedures retroactively". These checks match surface wording and cover common paraphrases without guaranteeing exhaustiveness.
-- Expanded to 39 hospital rules and 40 SOE checks, backed by a 59-document whole-text regression corpus (22 hospital, 19 SOE, 18 K-12) and dedicated name-detection tests. Name recall is broken down by syntactic context instead of a single blended percentage: roughly 95% to 100% after punctuation or brackets, vs. roughly 69% to 73% (~43% on constructed names) after out-of-vocabulary verbs or nouns, mostly as P1 prompts (see Section 8 of `CHANGELOG.md`). Corpus detection rates are broken down by source: items derived from reviewer sentences do not count as independent recall, and three successive batches of independent review material have been folded into the regression suite and are no longer held-out sets. Name detection remains heuristic and requires human review (see "Known limitations" in `CHANGELOG.md`).
+- Expanded to 39 hospital rules (42 from v1.4.0) and 40 SOE checks, backed by a 59-document whole-text regression corpus (22 hospital, 19 SOE, 18 K-12) and dedicated name-detection tests. Name recall is broken down by syntactic context instead of a single blended percentage: roughly 95% to 100% after punctuation or brackets, vs. roughly 69% to 73% (~43% on constructed names) after out-of-vocabulary verbs or nouns, mostly as P1 prompts (see Section 8 of `CHANGELOG.md`). Corpus detection rates are broken down by source: items derived from reviewer sentences do not count as independent recall, and three successive batches of independent review material have been folded into the regression suite and are no longer held-out sets. Name detection remains heuristic and requires human review (see "Known limitations" in `CHANGELOG.md`).
 - K-12 checker reworked and synced across review checklists, docs, and standalone prompts; standalone prompts add omission-marker support; Xinchuang hardware acceptance checklist completed.
-- 3,224 unit tests pass across the repository (1 Windows symlink test skipped).
+- 3,317 unit tests pass across the repository (1 Windows symlink test skipped).
 
 </details>
 
@@ -651,13 +670,13 @@ Current version: `v1.3.1` (2026-12-03). Previous release: `v1.3.0` (2026-11-27).
 - [x] v1.2.0 (2026-11-22): Xinchuang air-gapped intranet suite, lightweight fast path & single-file HTML layout, prose engine & 300-doc corpus calibration, sector-pack checker upgrades (see expandable details above)
 - [x] v1.3.0 (2026-11-27): three-way classified-gate hardening, shared personal-name detector and expanded rules across hospital/SOE/K-12, 59-doc whole-text regression corpus, prompt omission markers (see expandable details above)
 - [x] v1.3.1 (2026-12-03): fixed installer upgrades and backups, restored the statutory drafting web prompt, aligned skill package versions, and added a build script for all three distribution channels
+- [x] v1.4.0 (unreleased): Word tracked changes via `revise_docx.py`, government-reply specialty pack `gongwen-reply` (`Beta`), gap filling in the hospital, university, K-12, and grassroots packs, and the installer `--doctor` check (see expandable details above)
 
 **Planned**
 
 - [ ] Cross-model full benchmark: evaluate prompt editions on DeepSeek, Qwen, and Kimi (8-case DeepSeek guardrail smoke test completed in both injection modes)
-- [ ] Collect ongoing practitioner feedback and run human blind evaluations across the five `Stable` sector packs to refine rules
+- [ ] Collect ongoing practitioner feedback and run human blind evaluations across the five `Stable` sector packs to refine rules; evaluate the `gongwen-reply` specialty pack against the same criteria before promoting it to `Stable`
 - [ ] Real-device verification of Word/WPS rendering and font detection across macOS, Linux, Kylin OS, and UnionTech UOS
-- [ ] Word tracked-changes (`修订`) export (currently writes margin comments only)
 
 Practitioners interested in testing with fictional materials (no coding required) can check the [Tester Handbook](docs/评测/测试者手册.md) (in Chinese).
 

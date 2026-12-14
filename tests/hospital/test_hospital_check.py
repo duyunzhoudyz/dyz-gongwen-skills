@@ -534,7 +534,7 @@ class CliTest(HospitalCheckBase):
         self.assertIn("HOS-001", out)
         self.assertIn("HOS-005", out)
         self.assertIn("HOS-039", out)
-        self.assertEqual(sum(1 for line in out.splitlines() if line.startswith("HOS-")), 39)
+        self.assertEqual(sum(1 for line in out.splitlines() if line.startswith("HOS-")), 42)
 
     def test_gb18030_input(self) -> None:
         path = self.tmp / "旧编码.txt"

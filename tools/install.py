@@ -183,7 +183,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--pack",
         action="append",
         metavar="NAME",
-        help="选装行业包，可多选：hospital、university、k12、soe、grassroots，或 all（全部）；"
+        help="选装行业包与专项包，可多选：hospital、university、k12、soe、grassroots、reply，或 all（全部）；"
              "如 --pack hospital --pack soe 或 --pack hospital,soe",
     )
     parser.add_argument(

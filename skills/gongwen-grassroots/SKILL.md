@@ -26,6 +26,8 @@ license: PolyForm-Noncommercial-1.0.0
 | 以上级文件为依据的实施方案、任务分解表 | gongwen-implement |
 | 新闻稿、公众号推文、按期号编排的简报、紧急信息；县（区）直部门报本部门工作的政务信息 | gongwen-brief |
 | 多张报表合并、同比环比计算、图表 | gongwen-data |
+| 12345 热线工单答复、信访事项答复、网民留言回复 | gongwen-reply（未安装的，说明这类答复有法定时限和救济告知要求，建议安装；可先按通用 skill 起草，提醒用户自行核对时限与救济告知） |
+| 行政执法文书（处罚决定书、询问笔录等） | 不代拟，按本地司法行政部门的文书范本和办案系统办理；本包只帮核对对外告知类文字的表述 |
 | 送签前全面核稿；排成 Word；去 AI 腔；压缩改写 | gongwen-review；gongwen-format；gongwen-humanize；gongwen-polish |
 | 说不清要写什么 | gongwen |
 
@@ -75,8 +77,8 @@ license: PolyForm-Noncommercial-1.0.0
 | “建个台账”“把记录整理成台账”“台账有没有问题” | 工作台账 | `references/templates/taizhang.md` | 报表体检（gongwen-data） | 人工按模板第五部分 |
 | “入户走访问什么”“走访记录表” | 网格走访提纲 | `references/templates/wangge-zoufang.md` | 无 | 不机检 |
 | “今年的实事项目”“实事完成情况” | 为民办实事清单与报告 | `references/templates/minsheng-shishi.md` | 素材台账（gongwen-report） | 报告用 `总结` |
-| “村务公开”“居务公开”“财务公开”“公示名单” | 村（居）务公开 | `references/templates/wugongkai.md` | 无 | `其他`；`--kind 公示` |
-| “准入清单”“清单外事项”“报表减负”“一表通” | 准入和“一表通”相关报告 | `references/templates/yibiaotong.md` | 汇报写法（gongwen-report） | `报告` |
+| “村务公开”“居务公开”“财务公开”“公示名单”“集体经济组织财务公布” | 村（居）务公开 | `references/templates/wugongkai.md` | 无 | `其他`；`--kind 公示` |
+| “准入清单”“清单外事项”“报表减负”“一表通” | 准入和“一表通”相关报告、清单外事项情况反映 | `references/templates/yibiaotong.md` | 汇报写法（gongwen-report） | `报告` |
 
 一次要多件的（如迎检汇报加自查报告加佐证目录），共用一份素材台账，依次产出。
 
@@ -203,6 +205,7 @@ license: PolyForm-Noncommercial-1.0.0
 | `references/review-addon.md` | 第四步自检；审稿模式 |
 | `references/glossary.md` | 写术语、引用法规和条号时 |
 | `references/calendar.md` | 用户问“这个月要准备什么”；确认季节性节点 |
+| `references/sources.md` | 核对新增制度依据的出处和核对方式时 |
 | `references/_shared/guardrails.md` | 开工前；与用户要求冲突时；篇幅（第四条第2款） |
 | `references/_shared/style/output-format.md` | 第五步交付；交接卡 |
 | `references/_shared/style/` 下 ai-tone、defensive、cognitive-stance、sentence-clinic、exemplars | 第三步起草、长文调笔力节奏、第四步处理机检结果 |

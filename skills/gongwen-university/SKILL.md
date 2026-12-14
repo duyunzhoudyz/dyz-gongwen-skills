@@ -49,7 +49,7 @@ license: PolyForm-Noncommercial-1.0.0
 | 文书 | 本包模板 | 借用的核心流程 | 交付物 |
 |---|---|---|---|
 | 审核评估自评报告 | `references/templates/shenhe-pinggu.md` | gongwen-report 素材台账、提纲、分段成稿、对账 | 正文、起草说明（附数据需求清单、问题清单、口径冲突表）、素材台账 |
-| 学科评估材料 | `references/templates/xueke-pinggu.md` | 同上 | 学科简介、文字栏目、案例正文，证明材料清单 |
+| 学科评估材料、学位点自评总结 | `references/templates/xueke-pinggu.md` | 同上 | 学科简介、文字栏目、案例正文、自评总结，证明材料清单 |
 | 申报书形式审查 | `references/templates/shenbao-xingshi.md` | gongwen-review 分级问题清单 | 形式审查意见（只审不写） |
 | 学院年度工作总结 | `references/templates/xueyuan-zongjie.md` | gongwen-report 新写模式或汇总模式 | 正文、起草说明、素材台账 |
 | 辅导员工作写实、谈心谈话提纲 | `references/templates/fudaoyuan.md` | gongwen-report 台账（写实）；提纲加填写指引 | 写实正文或提纲、填写指引 |
@@ -116,7 +116,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 1. 台账对账（成稿类必做）：正文每个统计数在台账里找；正文里算出的完成率、差额、项数，也要在台账另起一行写明算式。有 Python 时运行 `python scripts/fact_diff.py 素材台账.md 正文.txt --ledger`，输出的“正文中有、台账中没有”逐条处理：补进台账写明出处，或改为【待补】。
 2. 机检：有 Python 时运行 `python scripts/gongwen_lint.py 正文.txt --doc-type <类型> --json`（有禁用词加 `--banned .gongwen/禁用词.md`；综合长文加 `--fingerprint` 查句长、强制词配额与段落重心，偏离有理由可保留）。类型：学院总结填“总结”，签报必须填“签报”（防误报主送），自评、学科材料、提纲填“其他”。P0 必改，P1 逐条判断；【待补】报 P2 并汇总进起草说明。ELM 缺要素补写或标【待补】；EVD 强评价缺数据补材料数据或改平实，不编造。
-3. 行业机检：申报书按 `shenbao-xingshi.md` 第二部分跑 `scripts/proposal_check.py`（有项目名称加 `--title <名称>`）；其余 6 类高校专用文书跑 `python scripts/university_check.py 正文.txt --type <审核评估|学科评估|学院总结|辅导员|签报|大会提纲> [--external] --json`。只在本机运行，审查意见不抄姓名和单位。
+3. 行业机检：申报书按 `shenbao-xingshi.md` 第二部分跑 `scripts/proposal_check.py`（有项目名称加 `--title <名称>`）；其余 6 类高校专用文书跑 `python scripts/university_check.py 正文.txt --type <审核评估|学科评估|学院总结|辅导员|签报|大会提纲|公开年报> [--external] --json`。只在本机运行，审查意见不抄姓名和单位。
 4. 有往年稿或上级原文的：`python scripts/overlap_check.py 正文.txt <往年稿或原文>` 查照抄和雷同。
 5. 不能运行脚本（网页版、无 Python、脚本报错）的，按“自检清单”逐项人工检查（能读文件的再对照 `references/review-addon.md`），起草说明写“未运行机检，已按人工清单检查”。申报书字数只能估算的，写明估算值，提示以 Word 或申报系统的统计为准；临近上限的列为待确认事项。
 
@@ -185,6 +185,7 @@ license: PolyForm-Noncommercial-1.0.0
 | `references/profile-detail.md` | 读完单位画像后，确定学校类型和层级 |
 | `references/glossary.md` | 遇到不熟悉的评估、科研、学工术语 |
 | `references/calendar.md` | 用户问“最近要准备什么” |
+| `references/sources.md` | 写依据、条款号时核对出处 |
 | `references/_shared/` 下的 guardrails、output-format、ai-tone、defensive、cognitive-stance、sentence-clinic、exemplars、roles、units/gaoxiao | 按正文各步引用读取；综合长文按需借节奏调笔力 |
 | `references/_shared/rules/` 下的 doc-types、tiaoli、jianfu | 两级公文、签报、行文规则；篇幅 |
 | `scripts/proposal_check.py`、`scripts/university_check.py` | 第五步第3条：申报书形式审查及其他 6 类高校专用文书行业机检 |

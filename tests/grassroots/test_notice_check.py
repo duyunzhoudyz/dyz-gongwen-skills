@@ -877,5 +877,61 @@ class SpecimenTest(NoticeCheckTestCase):
         self.assertEqual(res["kind"], "内部材料")
 
 
+class BlankDateTest(NoticeCheckTestCase):
+    """NTC-023：日期的“日”或“月”留空、用占位符。"""
+
+    @staticmethod
+    def notice(when: str, signed: str = "2026年10月16日") -> str:
+        return PASS_NOTICE.replace("10月20日（星期二）", when).replace("2026年10月16日", signed)
+
+    def test_blank_or_placeholder_day_in_body_hits(self):
+        for when in ("10月 日", "10月　日", "10月__日", "×月×日", "X月X日", "十月 日"):
+            with self.subTest(when=when):
+                result = self.check(self.notice(when))
+                self.assertEqual(self.ids(result, "P1"), ["NTC-023"])
+
+    def test_blank_month_hits(self):
+        for when in ("2026年 月 日", "2026年__月__日", "×月20日", "__月20日"):
+            with self.subTest(when=when):
+                result = self.check(self.notice(when))
+                self.assertIn("NTC-023", self.ids(result, "P1"))
+
+    def test_blank_day_in_signoff_date_hits(self):
+        for signed in ("2026年10月 日", "2026年10月　日"):
+            with self.subTest(signed=signed):
+                result = self.check(self.notice("10月20日（星期二）", signed))
+                self.assertEqual(self.ids(result, "P1"), ["NTC-023"])
+                issue = [i for i in result["issues"] if i["id"] == "NTC-023"][0]
+                self.assertIn("成文日期", issue["message"])
+
+    def test_work_notice_to_villages_hits(self):
+        """镇发各村（社区）的工作通知同样检查（评测用例 8 的失分点）。"""
+        body = (
+            "关于做好防汛工作的紧急通知\n\n各村（社区）：\n\n"
+            "县气象台10月16日16时发布暴雨橙色预警信号。请各村（社区）于10月17日8时前完成重点部位巡查。\n\n"
+            "值班电话：【待补：值班电话】\n\n某镇人民政府\n2026年10月　日【待补：时】\n"
+        )
+        result = self.check(body)
+        self.assertIn("NTC-023", self.ids(result, "P1"))
+
+    def test_normal_dates_do_not_hit(self):
+        for when in ("3月5日", "每月5日", "10月20日（星期二）", "十月二十日", "本月 日常巡查期间的10月20日"):
+            with self.subTest(when=when):
+                result = self.check(self.notice(when))
+                self.assertNotIn("NTC-023", self.ids(result))
+
+    def test_marked_todo_and_handwritten_receipt_do_not_hit(self):
+        # 已标【待补】的不重复报；回执里供手填的“　年　月　日”不报
+        marked = self.notice("【待补：×月×日】")
+        self.assertNotIn("NTC-023", self.ids(self.check(marked)))
+        receipt = PASS_NOTICE.replace("联系人：", "签收日期：　　年　月　日\n\n联系人：")
+        self.assertNotIn("NTC-023", self.ids(self.check(receipt)))
+
+    def test_internal_material_not_checked(self):
+        res = self.check("某镇2026年迎检汇报\n\n一、基本情况\n本镇定于10月 日开展自查。\n")
+        self.assertEqual(res["kind"], "内部材料")
+        self.assertNotIn("NTC-023", self.ids(res))
+
+
 if __name__ == "__main__":
     unittest.main()

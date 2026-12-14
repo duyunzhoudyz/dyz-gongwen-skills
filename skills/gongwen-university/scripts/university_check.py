@@ -8,6 +8,7 @@
   - 事实与学术规范：无依据领先/填补空白（UNI-002）、成果/经费状态升级（UNI-003）、自评照抄提示语（UNI-006）；
   - 法规与隐私：违规招生承诺（UNI-004）、学生敏感隐私外露（UNI-005）、辅导员越界诊断用药（UNI-008）、
     部门越权对外行文或白头规避（UNI-009）、公开材料点名师德不合格（UNI-010）；
+  - 数据口径：公开年报中的就业、升学数据同段没有统计时点（UNI-011）；
   - 程序矛盾：签报同时出现“经研究同意”与“意见尚未征求/待会签”（UNI-101）。
 
 用法：
@@ -58,6 +59,7 @@ class Rule:
     external_level: Optional[str] = None
     trigger: Optional[Pattern[str]] = None
     contradict: Optional[Pattern[str]] = None
+    absent_in_paragraph: Optional[Pattern[str]] = None
     hit_examples: List[str] = field(default_factory=list)
     miss_examples: List[str] = field(default_factory=list)
 
@@ -106,6 +108,7 @@ def load_rules(path: Path = RULES_PATH) -> RuleSet:
                 types=tuple(item.get("types", ())),
                 regex=_compile(item.get("pattern"), item["id"], "pattern"),
                 external_level=item.get("external_level"),
+                absent_in_paragraph=_compile(item.get("absent_in_paragraph"), item["id"], "absent_in_paragraph"),
                 hit_examples=list(item.get("hit_examples", ())),
                 miss_examples=list(item.get("miss_examples", ())),
             )
@@ -178,6 +181,13 @@ def _sentence_around(text: str, start: int, end: int) -> str:
     return text[left:right].strip()[:120]
 
 
+def _paragraph_around(text: str, start: int, end: int) -> str:
+    """命中所在的整段（以换行分段）。"""
+    left = text.rfind("\n", 0, start) + 1
+    right = text.find("\n", end)
+    return text[left:] if right < 0 else text[left:right]
+
+
 def _is_near(text: str, a: int, b: int) -> bool:
     """两个位置是否在同一句或相邻句内（不跨段）。"""
     lo, hi = (a, b) if a <= b else (b, a)
@@ -208,6 +218,11 @@ def check_text(
             continue
         lvl = rule.external_level if (is_ext and rule.external_level) else rule.level
         for m in rule.regex.finditer(body):
+            # 有 absent_in_paragraph 的规则：同段已出现该要素（如统计时点）则不报
+            if rule.absent_in_paragraph is not None and rule.absent_in_paragraph.search(
+                _paragraph_around(body, m.start(), m.end())
+            ):
+                continue
             line, col = _line_col(body, m.start())
             issues.append(
                 {
@@ -302,7 +317,7 @@ def render_text(result: Dict[str, Any]) -> str:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="高校专用文书行业机检（gongwen-university）。")
     p.add_argument("file", nargs="?", type=Path, help="待检文件（.txt / .md / .docx）")
-    p.add_argument("--type", dest="doc_type", default=None, help="文书类型：审核评估/学科评估/学院总结/辅导员/签报/大会提纲/对外材料")
+    p.add_argument("--type", dest="doc_type", default=None, help="文书类型：审核评估/学科评估/学院总结/辅导员/签报/大会提纲/对外材料/公开年报")
     p.add_argument("--external", action="store_true", help="按对外材料从严定级")
     p.add_argument("--json", dest="as_json", action="store_true", help="输出 JSON")
     p.add_argument("--strict", action="store_true", help="存在 P0 问题时返回退出码 1")

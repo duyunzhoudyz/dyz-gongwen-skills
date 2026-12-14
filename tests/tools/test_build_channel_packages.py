@@ -290,6 +290,26 @@ class ChannelPackagesTest(unittest.TestCase):
         self.assertEqual(build.add_format_html_description("排成 Word。" + previous + "仅改格式。"),
                          "排成 Word。" + html + "仅改格式。")
 
+    def test_redskill_skips_skill_without_submission_record(self):
+        # 新技能尚未在 RedSkill 投稿：本渠道跳过并提示，其他渠道照常打包。
+        fresh = self.skill.parent / "gongwen-reply"
+        shutil.copytree(self.skill, fresh)
+        manifest = json.loads((fresh / "manifest.json").read_bytes())
+        manifest["name"] = fresh.name
+        (fresh / "manifest.json").write_bytes(json.dumps(manifest).encode())
+        card = fresh / "SKILL.md"
+        card.write_bytes(card.read_bytes().replace(b"name: gongwen-brief", b"name: gongwen-reply"))
+        code, log = self.invoke("--channel", "redskill")
+        self.assertEqual(code, 0, log)
+        red = self.output / "redskill"
+        self.assertTrue((red / (self.name + ".zip")).is_file())
+        self.assertFalse((red / (fresh.name + ".zip")).exists())
+        self.assertEqual([c["name"] for c in json.loads((red / "packages.json").read_bytes())], [self.name])
+        self.assertIn("跳过 gongwen-reply", log)
+        code, log = self.invoke("--channel", "publish")
+        self.assertEqual(code, 0, log)
+        self.assertTrue((self.output / "publish" / (fresh.name + ".zip")).is_file())
+
     def test_second_channel_guard_failure_leaves_output_untouched(self):
         archive = self.output / "publish" / "old.zip"
         archive.parent.mkdir(parents=True)

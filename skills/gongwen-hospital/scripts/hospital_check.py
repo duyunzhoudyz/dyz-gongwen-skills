@@ -10,7 +10,10 @@
   - 引用已废止的依据（HOS-016、017）；
   - 根因分析把原因落在个人品质、把直接原因当根本原因、写入处理处罚（HOS-018～020）；
   - 患者隐私、当事人信息、编码与医保、程序倒置与追认、廉洁表述、评审结论、对外敏感事项（HOS-030～039）。
-    全部规则共 39 条（37 条规则 + 2 条程序性规则）。
+  - 投诉答复中的责任认定、赔偿承诺措辞（HOS-040，只在 --type 投诉答复 时查，对投诉人的书面答复用；投诉汇总分析用 --type 质量分析）；
+  - 医保基金自查：写“未发现问题”“无违规”而全文没有自查范围、逐项结果的迹象（HOS-041，要求同一句里有“医保”和“自查”）；
+    写了退回、追回医保基金的金额而同句和相邻句没有费用所属期间（HOS-042，完整的年月日只算退回日期，不算期间）。
+    全部规则共 42 条（38 条规则 + 4 条程序性规则）。
 
 隐私识别（HOS-030～032）：不再靠“姓氏字 + 后续字”的裸正则，而是“锚点 + 候选 + 打分”。
   锚点是能带出姓名的上下文（“患者”“12床”“当班护士”“投诉人”，或姓名后面的“（住院号……）”）；
@@ -87,6 +90,9 @@
  14. HOS-033 只认“为指标调整编码”的写法，“目的在前”的写法（“为提升病例组合指数，建议……填写为主要诊断”）不报。
  15. 否决、整改、出处写在后一分句的句子会被报出（见上“收缩”），后续分句里有针对该做法的处置、出处词时 P0 降为 P1 并提示，需人工判断；
      程序倒置的组合判定只给 P1。
+ 16. HOS-040～042 宁窄勿宽：HOS-040 不指定 --type 投诉答复 时不执行，转述投诉人诉求（“您要求”“您认为”）的分句不报；
+     HOS-041 只认同一句里既有“医保”又有“自查”的结论句，结论单独成句（“经核查，未发现问题。”）的不报，全文出现“清单”“领域”“逐项”等字样即视为有逐项迹象；
+     HOS-042 只认带“医保”“基金”“违规费用”等宾语的退回金额，“共退回3.2万元”这类省略宾语的不报，只报全文第一处。
 各语境下的召回率不写单一数字，见 tests/names 与 tests/hospital 的测试输出。
 """
 from __future__ import annotations
@@ -100,7 +106,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Pattern, Sequence, Tuple
 
-VERSION = "1.3.5"
+VERSION = "1.3.6"
 _HERE = Path(__file__).resolve().parent
 RULES_PATH = _HERE / "hospital_rules.json"
 LEVELS = ("P0", "P1", "P2")
@@ -823,7 +829,7 @@ class _ChineseHelpFormatter(argparse.HelpFormatter):
 def build_parser(types: Sequence[str]) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hospital_check.py",
-        description="医院专用文书的行业机检：疗效表述、决策程序、指数写法、指标名称、过时依据、根因分析写法、患者隐私、当事人信息、编码与医保、程序倒置、廉洁表述、评审结论、敏感事项。",
+        description="医院专用文书的行业机检：疗效表述、决策程序、指数写法、指标名称、过时依据、根因分析写法、患者隐私、当事人信息、编码与医保、程序倒置、廉洁表述、评审结论、敏感事项、投诉答复措辞、医保基金自查。",
         epilog="退出码：0 正常；--strict 且存在 P0 时为 1；输入错误为 2。docx 输入时“行号”为段落序号。",
         add_help=False,
         formatter_class=_ChineseHelpFormatter,

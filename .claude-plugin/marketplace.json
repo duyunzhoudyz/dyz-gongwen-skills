@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "中文公文写作 Skills 集合：懂规矩、懂单位、懂角色，不编造、守保密、帮你做减法。",
-    "version": "1.3.1"
+    "version": "1.4.0"
   },
   "plugins": [
     {
@@ -67,6 +67,13 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/gongwen-soe"]
+    },
+    {
+      "name": "gongwen-reply",
+      "description": "专项包·机关办理答复：代表建议与政协提案答复、信访受理告知与处理意见、复查复核意见、政府信息公开答复、12345 工单与留言回复。需先安装 gongwen。",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/gongwen-reply"]
     }
   ]
 }

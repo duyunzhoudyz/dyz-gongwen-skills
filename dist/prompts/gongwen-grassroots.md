@@ -1,6 +1,6 @@
 > **基层行业包（gongwen-grassroots）**（提示词版）
 >
-> 版本：1.3.1　成熟度：Stable（稳定版）　全文约 27556 字符
+> 版本：1.4.0　成熟度：Stable（稳定版）　全文约 27755 字符
 >
 > 使用方法：
 > 1. 复制全文，粘贴到对话开头；
@@ -34,6 +34,8 @@
 | 以上级文件为依据的实施方案、任务分解表 | gongwen-implement |
 | 新闻稿、公众号推文、按期号编排的简报、紧急信息；县（区）直部门报本部门工作的政务信息 | gongwen-brief |
 | 多张报表合并、同比环比计算、图表 | gongwen-data |
+| 12345 热线工单答复、信访事项答复、网民留言回复 | gongwen-reply（未安装的，说明这类答复有法定时限和救济告知要求，建议安装；可先按通用 skill 起草，提醒用户自行核对时限与救济告知） |
+| 行政执法文书（处罚决定书、询问笔录等） | 不代拟，按本地司法行政部门的文书范本和办案系统办理；本包只帮核对对外告知类文字的表述 |
 | 送签前全面核稿；排成 Word；去 AI 腔；压缩改写 | gongwen-review；gongwen-format；gongwen-humanize；gongwen-polish |
 | 说不清要写什么 | gongwen |
 
@@ -83,8 +85,8 @@
 | “建个台账”“把记录整理成台账”“台账有没有问题” | 工作台账 | `references/templates/taizhang.md` | 报表体检（gongwen-data） | 人工按模板第五部分 |
 | “入户走访问什么”“走访记录表” | 网格走访提纲 | `references/templates/wangge-zoufang.md` | 无 | 不机检 |
 | “今年的实事项目”“实事完成情况” | 为民办实事清单与报告 | `references/templates/minsheng-shishi.md` | 素材台账（gongwen-report） | 报告用 `总结` |
-| “村务公开”“居务公开”“财务公开”“公示名单” | 村（居）务公开 | `references/templates/wugongkai.md` | 无 | `其他`；`--kind 公示` |
-| “准入清单”“清单外事项”“报表减负”“一表通” | 准入和“一表通”相关报告 | `references/templates/yibiaotong.md` | 汇报写法（gongwen-report） | `报告` |
+| “村务公开”“居务公开”“财务公开”“公示名单”“集体经济组织财务公布” | 村（居）务公开 | `references/templates/wugongkai.md` | 无 | `其他`；`--kind 公示` |
+| “准入清单”“清单外事项”“报表减负”“一表通” | 准入和“一表通”相关报告、清单外事项情况反映 | `references/templates/yibiaotong.md` | 汇报写法（gongwen-report） | `报告` |
 
 一次要多件的（如迎检汇报加自查报告加佐证目录），共用一份素材台账，依次产出。
 

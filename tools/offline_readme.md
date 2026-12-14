@@ -42,7 +42,7 @@
 
 - 完整提示词版每份硬上限为 29000 字符（见 `tools/build_prompts.py` 的 `MAX_PROMPT_CHARS`）。粘贴后如果模型提示内容过长，或者回答明显漏掉了前面的要求，说明这个模型的上下文长度不够，请换一个上下文更长的模型，或者请平台管理员调大上限。
 - 提示词版没法运行脚本。里面的“自检清单”需要你对照着人工逐项检查，模型也会在回复里提醒。
-- 该装行业包的单位，用对应的提示词文件，如医院用 `gongwen-hospital.md`。文件名和用途见 `dist/prompts/README.md`。
+- 该装行业包的单位，用对应的提示词文件，如医院用 `gongwen-hospital.md`；写代表建议、提案、信访、信息公开、12345 答复的，用 `gongwen-reply.md`。文件名和用途见 `dist/prompts/README.md`。
 - 模型写出来的稿子，事实、数据、政策依据都要你自己核对。稿子里的【待补】【待核实】标记，定稿前要逐条补齐。
 
 ## 四、运行 skill 自带的脚本（有 Python 的电脑）
@@ -90,7 +90,7 @@ python skills/gongwen-review/scripts/gongwen_lint.py 通知正文.txt --doc-type
 - Windows：在解压出来的文件夹地址栏输入 `powershell` 回车，运行 `powershell -ExecutionPolicy Bypass -File .\install.ps1`
 - macOS、Linux、国产系统：在该文件夹打开终端，运行 `bash install.sh`
 - 想先看会装到哪里、不真正写入：Windows 在命令末尾加 `-WhatIf`，其他系统加 `--dry-run`
-- 要加装行业包（医院、高校、中小学、国企、基层）：命令末尾加 `--pack hospital`，可选 `hospital`、`university`、`k12`、`soe`、`grassroots`，或 `all`
+- 要加装行业包（医院、高校、中小学、国企、基层）或机关办理答复专项包：命令末尾加 `--pack hospital`，可选 `hospital`、`university`、`k12`、`soe`、`grassroots`、`reply`，或 `all`
 - 想卸载：命令末尾加 `--uninstall`，看过要删除的清单再加 `--yes`
 
 脚本运行中会问是否安装排版依赖。内网电脑没有外网时直接回车跳过，按第四节的办法处理。
@@ -121,5 +121,5 @@ python skills/gongwen-review/scripts/gongwen_lint.py 通知正文.txt --doc-type
 2. **命令行脱敏与还原**：`python3 skills/gongwen-review/scripts/desensitize.py mask 原稿.txt -o 脱敏稿.txt --map 映射表.json`，模型改稿后用 `restore` 还原。映射表用完请删除，不要外传。命中密级标识或“内部资料”等字样时直接拦截；脱敏不能让涉密材料进入非涉密系统。
 3. **零依赖排版与免宏模板**：工具箱、脱敏、机检、事实核对、OFD 体检、轻量国标排版（`xinchuang/lite_docx.py`）和 `.docx` 读取全部只用 Python 标准库，不需要 `pip`。完整七种版式（红头套打、联合行文、表格）才需要 `python-docx`、`openpyxl`；若离线包内附带 `wheelhouse/`，按对应架构目录的 `INSTALL.txt` 离线安装。如果既没装 Python、信息中心又禁用了 WPS 宏，直接打开 `xinchuang/templates/` 下的 5 套 GB/T 9704 空白 `.docx` 模板（白头、红头、纪要、签报、综合材料）粘贴正文即可；允许用宏时可用 `skills/gongwen-format/assets/wps_gongwen_macro.js`，或按 `skills/gongwen-format/references/xinchuang.md` 手动设置。
 4. **OFD**：导出 OFD 后可在工具箱直接点「⑧ OFD 结构体检」上传，或命令行运行 `python3 skills/gongwen-format/scripts/ofd_check.py 成稿.ofd`。折行、红线、印章位置仍要用阅读器或打印核对。
-5. **提示词档位**：系统提示词框字数受限的，用 `dist/prompts-lite/`（22 份全精修，每份不超过 4000 字）。想在一个对话里走完起草、去腔、核稿的，用 `dist/prompts-bundles/`（4 套一站式合集）。单位信息中心要搭 Dify、MaxKB、FastGPT、扣子开源版的，用 `dist/rag-kb/` 的知识库切片和 `dify-app-template.yml`。
+5. **提示词档位**：系统提示词框字数受限的，用 `dist/prompts-lite/`（23 份全精修，每份不超过 4000 字）。想在一个对话里走完起草、去腔、核稿的，用 `dist/prompts-bundles/`（4 套一站式合集）。单位信息中心要搭 Dify、MaxKB、FastGPT、扣子开源版的，用 `dist/rag-kb/` 的知识库切片和 `dify-app-template.yml`。
 6. **交给信息中心审查与真机验收**：包根目录的《安全自查报告.md》是对全部 Python 脚本和 JS 宏的静态审计结果；`SHA256SUMS.txt` 用于核对文件未被改动，运行 `sha256sum -c SHA256SUMS.txt`；给信息中心和办公室领导审阅的架构对比与部署方案见 `xinchuang/单位信息中心入网评估与部署指引.md`，15 分钟真机打卡表见 `xinchuang/信创真机验收清单.md`。

@@ -147,6 +147,9 @@ license: PolyForm-Noncommercial-1.0.0
 3. 篇幅：上限口径运行 `python scripts/polish_stat.py count 正文.txt --target <目标> --max`，确认没超上限；其余去掉 `--max`，确认在±10% 以内（脚本判断下限时已扣除【待补】）。超出或不足的，继续改，或按压缩第 5 条、扩写第 3 条在回复第一段说明。
 4. 机检：`python scripts/gongwen_lint.py 正文.txt --doc-type <文书类型> --json`（有 `.gongwen/禁用词.md` 加 `--banned .gongwen/禁用词.md`）。本次改动带进来的问题必须改掉；原稿原有、不在本次任务内的列入“转交事项”建议核稿。命中白名单保留（`references/_shared/style/ai-tone.md` 第二部分）。疑似误报不改原标题，说明写明位置和判断。
 5. 没有 Python 或脚本出错的，按 `references/checklist.md` 逐项人工核对（读不到时按本节和自检清单）：字数逐段估算（标题和【起草说明】之后不算），写“约N字（估算）”，上限口径按九成五控制；数字、日期、文号、书名号和引号内的内容、状态词、义务强度词逐项对照原稿和材料。在说明中写“未运行机检和事实比对，已人工逐段核对”。
+<!-- prompt:omit -->
+6. Word 修订稿：原稿是 .docx、用户要“带修订痕迹”“在 Word 里看改了哪里”的，上述核对完成后运行 `python scripts/revise_docx.py <原稿.docx> 正文.txt --json`，输出“原名-修订.docx”（原稿不动），在 Word、WPS 的“审阅”里可逐条接受或拒绝。`self_check` 须为“通过”；`fact_changes` 逐条对应修改说明；`not_written`（域代码、图片、表格行列变化等未写入处）逐条告知用户手工处理；退出码 3 表示原稿已带修订，请用户先在 Word 里全部接受或拒绝后再来。
+<!-- /prompt:omit -->
 
 ### 第四步　交付
 
@@ -220,3 +223,4 @@ license: PolyForm-Noncommercial-1.0.0
 | `references/_shared/profiles/roles.md`、`references/_shared/profiles/units/` | 定角色模式和单位类型 |
 | `scripts/polish_stat.py` | count、compare、trace、comments、body |
 | `scripts/fact_diff.py`、`scripts/change_guard.py`、`scripts/gongwen_lint.py` | 第三步复核 |
+| `scripts/revise_docx.py` | 输出 Word 修订稿 |

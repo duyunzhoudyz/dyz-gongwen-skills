@@ -184,7 +184,7 @@ class Stage5Tests(unittest.TestCase):
 
     def test_catalog_on_corpus_and_regression(self):
         catalog = json.loads(cli(k12_check, ("--list-rules", "--json")))["rules"]
-        self.assertEqual(len(catalog), 38)
+        self.assertEqual(len(catalog), 39)  # 含 K12-G11
         declared = {(r["id"], mode, stage, level) for r in catalog for mode, stages in r["stage_levels"].items()
                     for stage, levels in stages.items() for level in levels}
 

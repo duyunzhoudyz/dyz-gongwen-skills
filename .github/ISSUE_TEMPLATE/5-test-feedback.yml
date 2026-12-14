@@ -107,6 +107,7 @@ body:
         - gongwen-university（行业包）
         - gongwen-k12（行业包）
         - gongwen-soe（行业包）
+        - gongwen-reply（专项包）
     validations:
       required: true
 

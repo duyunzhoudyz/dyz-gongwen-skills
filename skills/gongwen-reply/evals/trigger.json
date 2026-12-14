@@ -1,0 +1,22 @@
+[
+  {"query": "区人大代表提了个增设公交站的建议，交给我们局办，帮我写建议答复函", "should_trigger": true},
+  {"query": "政协委员提案建议推广课后托管，教育局主办，帮我写提案答复", "should_trigger": true},
+  {"query": "信访人来访反映物业问题，我们要在15日内书面告知，帮我写受理告知书", "should_trigger": true},
+  {"query": "信访件调查完了，局里定了不予支持，帮我出信访处理意见书", "should_trigger": true},
+  {"query": "我们是上一级机关，信访人请求复查，复查后维持原意见，帮我写复查意见书", "should_trigger": true},
+  {"query": "有人申请公开项目评审记录，法制科说不予公开，帮我写信息公开答复书", "should_trigger": true},
+  {"query": "信息公开申请写得太含糊，帮我出个补正告知", "should_trigger": true},
+  {"query": "12345派了个路灯不亮的工单，修好了，帮我写工单回复和平台办理结果", "should_trigger": true},
+  {"query": "政府网站留言板有网民骂我们不作为，帮我回个留言", "should_trigger": true},
+  {"query": "帮我核一下这份代表建议答复函，看看救济告知、承诺时限有没有问题", "should_trigger": true},
+  {"query": "帮我给市政府写个复函，答复他们征求意见的函", "should_trigger": false},
+  {"query": "县政府要我们写个批复，同意某镇的请示", "should_trigger": false},
+  {"query": "市政府办要我们报一份代表建议办理工作情况的报告", "should_trigger": false},
+  {"query": "领导批示要督办，帮我出一张督办单", "should_trigger": false},
+  {"query": "巡察反馈了问题，帮我写整改方案和整改台账", "should_trigger": false},
+  {"query": "帮我写今年信息公开工作年度报告", "should_trigger": false},
+  {"query": "社区停水检修，帮我写个贴单元门口的通知", "should_trigger": false},
+  {"query": "帮我写一份行政复议决定书", "should_trigger": false},
+  {"query": "纪委转来的举报件，帮我写给举报人的答复", "should_trigger": false},
+  {"query": "帮我把这份答复函排成标准公文格式的Word", "should_trigger": false}
+]

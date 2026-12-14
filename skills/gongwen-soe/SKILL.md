@@ -27,6 +27,7 @@ license: PolyForm-Noncommercial-1.0.0
 | 送签前全面核稿；排成 Word；去 AI 腔；压缩改写 | gongwen-review；gongwen-format；gongwen-humanize；gongwen-polish |
 | 上市公司的决议公告、定期报告、临时公告 | 不代拟，由董事会办公室按交易所格式编制；需要起草思路的，可继续让我给出提纲和要素清单 |
 | 提交医院、学校、乡镇街道自身会议（党委会、办公会、校国资委会议、两委会等）审议的议题，含所属企业事项报这些会议审批的 | 医院交 gongwen-hospital（未安装的交 gongwen-minutes）；高校、中小学、乡镇街道的议题交 gongwen-minutes，其评估、发文判断等专用文书交 gongwen-university、gongwen-k12、gongwen-grassroots |
+| 项目部、车间、班组的安全事故快报、隐患排查台账和通报、培训和班前会记录 | gongwen-worksite（国企一线包，v1.5.0起；未安装的说明不归本包，建议安装） |
 | 说不清要写什么 | gongwen |
 
 归属看材料提交给哪个会议（`references/profile-detail.md` 第八部分）：提交公司党委（党支部）、董事会、总经理办公会、职代会的归本包；提交学校、医院、乡镇自身会议的转交，不套前置研究、董事会表决的写法；两头都要的各出一份。

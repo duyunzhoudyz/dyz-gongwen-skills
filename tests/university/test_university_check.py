@@ -191,6 +191,30 @@ class UniversityFixTests(unittest.TestCase):
             with self.subTest(s=s):
                 self.assertNotIn("UNI-005", self._ids(s))
 
+    # UNI-011：公开年报就业、升学数据同段缺统计时点
+    def test_uni011_rate_without_time_point_reported(self):
+        for s in ("学校2026届本科毕业生毕业去向落实率为95.3%。",
+                  "2026届毕业生升学率达到31.8%，深造率为35.2%。"):
+            with self.subTest(s=s):
+                self.assertIn("UNI-011", self._ids(s, "公开年报"))
+
+    def test_uni011_time_point_in_same_paragraph_not_reported(self):
+        for s in ("截至2026年8月31日，学校2026届本科毕业生毕业去向落实率为95.3%。",
+                  "2026届本科毕业生毕业去向落实率为95.3%（统计时点：2026年12月31日）。",
+                  "学校2026届本科毕业生毕业去向落实率稳步提升。"):
+            with self.subTest(s=s):
+                self.assertNotIn("UNI-011", self._ids(s, "公开年报"))
+
+    def test_uni011_time_point_in_other_paragraph_still_reported(self):
+        text = "截至2026年8月31日，学校共有毕业生5200人。\n2026届本科毕业生毕业去向落实率为95.3%。"
+        res = uc.check_text(text, doc_type="公开年报", ruleset=self.rs)
+        hits = [it for it in res["issues"] if it["rule_id"] == "UNI-011"]
+        self.assertEqual([it["line"] for it in hits], [2])
+        self.assertEqual(hits[0]["level"], "P1")
+
+    def test_uni011_not_applied_to_other_types(self):
+        self.assertNotIn("UNI-011", self._ids("2026届本科毕业生毕业去向落实率为95.3%。", "学院总结"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -101,7 +101,7 @@ python scripts/annotate_docx.py <送审稿.docx> <核稿意见.json> [--author g
 1. 批注加在由送审稿排出的 docx 上（JSON 的 `source_file` 指明哪份）：先用 build_docx.py 按成稿相同的版式信息把送审稿排成 docx（默认输出“送审稿.docx”），再运行上面的命令。按意见改过的终稿不加批注，excerpt 多已改掉，定位不到。
 2. 核稿意见.json 由 gongwen-review 输出（`source_file` 和 `issues`，每条含 level、gate、category、excerpt、message、suggestion、basis），`excerpt` 是原文中逐字一致的连续片段，脚本靠它定位。check_docx.py 的 `--json` 输出也可直接写成批注。
 3. 脚本按 excerpt 定位，输出“原名-批注.docx”和批注报告；“未定位”的条目逐条告知原因，请用户手工处理。
-4. 只写批注，不改正文，不写修订。
+4. 只写批注，不改正文，不写修订。要修订痕迹的，由改稿类技能运行 revise_docx.py 输出。
 
 ### 第六步　交付前检查
 
