@@ -95,7 +95,8 @@ jobs:
       fail-fast: false
       matrix:
         python: ["3.9", "3.13"]
-    runs-on: ubuntu-latest
+    # ubuntu-latest 升到 26.04 后 setup-python 不再提供 3.9，3.9 固定在 24.04 上跑
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     env:
       PYTHONIOENCODING: utf-8
     steps:
