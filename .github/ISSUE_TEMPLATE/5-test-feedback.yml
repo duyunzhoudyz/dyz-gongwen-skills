@@ -110,6 +110,7 @@ body:
         - gongwen-reply（专项包）
         - gongwen-worksite（专项包）
         - gongwen-personnel（专项包）
+        - gongwen-quntuan（专项包）
     validations:
       required: true
 

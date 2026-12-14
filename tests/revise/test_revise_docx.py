@@ -244,8 +244,10 @@ class TableTest(RevisionTestCase):
         self.assertEqual(rd.replay_lines(root, "accept")[-1], "外墙饰面维修\t35万元")
         self.assertEqual(rd.replay_lines(root, "reject")[-1], "外墙维修\t35万元")
 
-    def test_row_count_change_is_not_written(self):
-        body = para("附表如下。") + table([["项目", "金额"], ["外墙维修", "35万元"]])
+    def test_row_count_change_with_merged_cells_is_not_written(self):
+        # 1.2.0 起表格行增删可以写修订（见 test_revise_docx_v12），含合并单元格的表格行数变化时仍整表不写
+        body = para("附表如下。") + table([["项目", "金额"], ["外墙维修", "35万元"]]).replace(
+            "<w:tc>", '<w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr>', 1)
         original = make_docx(self.tmp / "原稿.docx", body)
         before = canon(rd.parse_xml(read_document(original)).find(W + "body").find(W + "tbl"))
         code, out, stdout, err, _ = self.revise(body, "附表如下。\n项目\t金额\n外墙维修\t36万元\n电路改造\t28万元\n",

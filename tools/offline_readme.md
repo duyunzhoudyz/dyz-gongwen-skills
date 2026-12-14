@@ -42,7 +42,7 @@
 
 - 完整提示词版每份硬上限为 29000 字符（见 `tools/build_prompts.py` 的 `MAX_PROMPT_CHARS`）。粘贴后如果模型提示内容过长，或者回答明显漏掉了前面的要求，说明这个模型的上下文长度不够，请换一个上下文更长的模型，或者请平台管理员调大上限。
 - 提示词版没法运行脚本。里面的“自检清单”需要你对照着人工逐项检查，模型也会在回复里提醒。
-- 该装行业包的单位，用对应的提示词文件，如医院用 `gongwen-hospital.md`；写代表建议、提案、信访、信息公开、12345 答复的，用 `gongwen-reply.md`；写事故快报、隐患台账的，用 `gongwen-worksite.md`；写任前公示、先进事迹、考核总结、招聘公告的，用 `gongwen-personnel.md`。文件名和用途见 `dist/prompts/README.md`。
+- 该装行业包的单位，用对应的提示词文件，如医院用 `gongwen-hospital.md`；写代表建议、提案、信访、信息公开、12345 答复的，用 `gongwen-reply.md`；写事故快报、隐患台账的，用 `gongwen-worksite.md`；写任前公示、先进事迹、考核总结、招聘公告的，用 `gongwen-personnel.md`；写职代会、帮扶公示、团支部材料的，用 `gongwen-quntuan.md`。文件名和用途见 `dist/prompts/README.md`。
 - 模型写出来的稿子，事实、数据、政策依据都要你自己核对。稿子里的【待补】【待核实】标记，定稿前要逐条补齐。
 
 ## 四、运行 skill 自带的脚本（有 Python 的电脑）
@@ -90,7 +90,7 @@ python skills/gongwen-review/scripts/gongwen_lint.py 通知正文.txt --doc-type
 - Windows：在解压出来的文件夹地址栏输入 `powershell` 回车，运行 `powershell -ExecutionPolicy Bypass -File .\install.ps1`
 - macOS、Linux、国产系统：在该文件夹打开终端，运行 `bash install.sh`
 - 想先看会装到哪里、不真正写入：Windows 在命令末尾加 `-WhatIf`，其他系统加 `--dry-run`
-- 要加装行业包（医院、高校、中小学、国企、基层）或专项包（机关办理答复、国企一线安全、组织人事外围）：命令末尾加 `--pack hospital`，可选 `hospital`、`university`、`k12`、`soe`、`grassroots`、`reply`、`worksite`、`personnel`，或 `all`
+- 要加装行业包（医院、高校、中小学、国企、基层）或专项包（机关办理答复、国企一线安全、组织人事外围、群团）：命令末尾加 `--pack hospital`，可选 `hospital`、`university`、`k12`、`soe`、`grassroots`、`reply`、`worksite`、`personnel`、`quntuan`，或 `all`
 - 想卸载：命令末尾加 `--uninstall`，看过要删除的清单再加 `--yes`
 
 脚本运行中会问是否安装排版依赖。内网电脑没有外网时直接回车跳过，按第四节的办法处理。

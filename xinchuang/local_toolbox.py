@@ -155,6 +155,7 @@ input,select{padding:.3em .45em;border:1px solid #ccc;border-radius:3px;font-siz
         <option value="reply">专项·机关办理答复（建议提案/信访/信息公开/12345）</option>
         <option value="worksite">专项·国企一线安全（事故快报/隐患台账/培训班前会）</option>
         <option value="personnel">专项·组织人事外围（公示/事迹/考核/招聘）</option>
+        <option value="quntuan">专项·群团（职代会/协商要约/帮扶公示/团支部）</option>
       </select>
     </label>
     <label id="indStageLabel" hidden>学段
@@ -697,6 +698,7 @@ INDUSTRY_SCRIPTS: Dict[str, Tuple[str, Path]] = {
     "reply": ("办理答复专检", ROOT / "skills" / "gongwen-reply" / "scripts" / "reply_check.py"),
     "worksite": ("一线安全专检", ROOT / "skills" / "gongwen-worksite" / "scripts" / "worksite_check.py"),
     "personnel": ("组织人事专检", ROOT / "skills" / "gongwen-personnel" / "scripts" / "personnel_check.py"),
+    "quntuan": ("群团专检", ROOT / "skills" / "gongwen-quntuan" / "scripts" / "quntuan_check.py"),
 }
 # 用 --kind 指定文书类型的专检：只传脚本认识的类型，其余留空由脚本从标题推断。
 INDUSTRY_KINDS: Dict[str, Tuple[str, ...]] = {
@@ -704,6 +706,7 @@ INDUSTRY_KINDS: Dict[str, Tuple[str, ...]] = {
     "reply": ("建议答复", "提案答复", "信访告知", "信访处理意见", "复查复核意见", "信息公开答复", "热线答复"),
     "worksite": ("快报", "续报", "隐患台账", "销号报告", "培训记录", "班前会记录", "检查通报"),
     "personnel": ("现实表现", "先进事迹", "考核总结", "考核评语", "任前公示", "招聘公告", "考察材料"),
+    "quntuan": ("职代会方案", "提案征集", "提案答复", "协商要约", "劳动竞赛", "帮扶公示", "团支部方案", "团支部记录", "其他"),
 }
 
 

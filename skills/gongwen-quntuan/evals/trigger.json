@@ -1,0 +1,22 @@
+[
+  {"query": "公司工会下个月开职代会，帮我出一份筹备工作方案", "should_trigger": true},
+  {"query": "医院工会要发通知征集职代会提案，帮我写", "should_trigger": true},
+  {"query": "上次职代会的提案办得怎么样了，帮我写个提案处理情况报告", "should_trigger": true},
+  {"query": "工会要跟公司开展工资集体协商，帮我起草要约书", "should_trigger": true},
+  {"query": "车间搞劳动竞赛，帮我写个竞赛方案", "should_trigger": true},
+  {"query": "机关工会送温暖名单出来了，帮我出帮扶公示", "should_trigger": true},
+  {"query": "团支部这个月主题团日搞志愿服务，帮我写活动方案", "should_trigger": true},
+  {"query": "年底团员教育评议，给我评议方案和自评表、测评表", "should_trigger": true},
+  {"query": "团支部组织生活会怎么开，帮我出方案和空白记录表", "should_trigger": true},
+  {"query": "帮我审一下这份困难职工帮扶公示，有没有泄露个人信息", "should_trigger": true},
+  {"query": "党支部要开组织生活会，帮我写对照检查材料", "should_trigger": false},
+  {"query": "支部年底民主评议党员，流程和表格帮我弄一下", "should_trigger": false},
+  {"query": "职代会上总经理要做工作报告，帮我写", "should_trigger": false},
+  {"query": "职代会开完了，帮我整理会议纪要", "should_trigger": false},
+  {"query": "帮我写一份表彰劳动竞赛先进班组的通报", "should_trigger": false},
+  {"query": "政协委员的提案交到我们局，帮我写提案答复函", "should_trigger": false},
+  {"query": "妇联要搞三八节活动，帮我写方案", "should_trigger": false},
+  {"query": "员工被拖欠工资，帮我写劳动仲裁申请书", "should_trigger": false},
+  {"query": "上级工会要审计我们的工会经费，帮我写审计自查报告", "should_trigger": false},
+  {"query": "帮我把这份通知按公文格式排版成Word", "should_trigger": false}
+]

@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "中文公文写作 Skills 集合：懂规矩、懂单位、懂角色，不编造、守保密、帮你做减法。",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "plugins": [
     {
@@ -88,6 +88,13 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/gongwen-personnel"]
+    },
+    {
+      "name": "gongwen-quntuan",
+      "description": "专项包·群团（工会、团支部）：职代会筹备与提案答复、集体协商要约书、劳动竞赛方案、困难职工帮扶公示，团支部组织生活会、主题团日和团员教育评议。需先安装 gongwen。",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/gongwen-quntuan"]
     }
   ]
 }

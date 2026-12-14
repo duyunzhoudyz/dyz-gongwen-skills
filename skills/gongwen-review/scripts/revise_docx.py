@@ -6,7 +6,7 @@
 用法：
     python scripts/revise_docx.py <原稿.docx> <改后正文.txt|.md> [-o 输出.docx] [--author 名] [--date ISO时间|none]
                                   [--granularity char|sentence|para] [--no-fact-check] [--comment-facts]
-                                  [--strict] [--json] [--report 报告.md]
+                                  [--keep-existing] [--strict] [--json] [--report 报告.md]
 
 做法：把原稿 .docx 的正文与改后正文逐行对齐，把差异写成 Word 原生修订（w:ins、w:del），
 在 Word、WPS 的“审阅”里可以逐条接受或拒绝。默认输出到原稿同目录的“<原名>-修订.docx”
@@ -27,13 +27,21 @@
     表格：“| 甲 | 乙 |”按单元格改成制表符分隔，“|---|---|”分隔行和“---”“***”分隔线整行去掉。
 
 对齐方法：
-    段落：先用 difflib 取完全相同的段落作锚点，锚点之间按相似度（不低于 0.5）一对一配对；
+    段落：先用 difflib 取完全相同的段落作锚点，锚点之间按相似度（不低于 0.5；两行都按制表符分成同样多格时
+          取各格相似度的平均值）一对一配对；
           原稿一段对改稿相邻两段、或原稿相邻两段对改稿一段，拼接后相似度不低于 0.8、且两部分各有一半以上的字对得上时，
           识别为段落拆分、合并（只认正文中单行、无锁定内容的段落；合并的两段之间只能隔空段落；
           锚点之间的块太大、改用顺序贪心时不识别）；仍配不上的记为整段删除或整段新增；
     段内：按字比对，数字串（含小数点、百分号、千分位逗号）和拉丁字母词整体成块，不会把“2025”切成只改一个“5”；
           两处改动之间只隔两个字以内或只隔标点的并成一处；改动太碎或相似度低于 0.4 时改为按句（。！？；）替换，
           相似度低于 0.25 时整段先删后增。--granularity 可指定一律按句（sentence）或按段（para）替换。
+
+表格（1.2.0 起）：表格各行按上面的方法与改稿对齐（行文字为各单元格用制表符拼接）。
+    保留的行：单元格差异照常按字写修订；
+    新增的行：写成整行插入修订（w:trPr/w:ins），各单元格的文字也包在 w:ins 中，行、单元格、段落属性沿用相邻行；
+    删除的行：写成整行删除修订（w:trPr/w:del），各单元格的文字改为 w:delText 包在 w:del 中；
+    列数有变化（改稿行分不回原有各格）、表格含合并单元格（gridSpan、vMerge）且行数有变化的，整表不写修订。
+    新增行归到哪个表格：插在同一表格两行之间的，或含制表符且紧跟在表格之后（之前）的。
 
 段落拆分、合并的写法（与在 Word 中开着修订按回车、按删除键的结果一致）：
     拆分：原段在拆分处一分为二，前一段是新段落，其段落符（w:pPr/w:rPr/w:ins）记为插入，后一段沿用原段落符；
@@ -45,8 +53,10 @@
     页眉页脚、文本框、脚注、原有批注不动，批注范围标记留在原位；不写 rsid，不打开“修订”开关；
     下列情形不写修订、保持原稿文字，并列入报告的“未写入”清单，请对照改稿手工处理：
         有改动的段落含域代码、图片或嵌入对象、超链接、内容控件等嵌套结构；
-        表格的行数、列数有变化，或有改动的单元格含多个段落或手动换行；
-        含手动换行的段落行数有变化；整段删除的段落带分节符。
+        表格的列数有变化、含合并单元格的表格行数有变化，或有改动的单元格含多个段落或手动换行；
+        要删除的表格行含上述锁定内容或嵌套表格；
+        含手动换行的段落行数有变化；整段删除的段落带分节符；
+        --keep-existing 时：已有他人修订的段落、表格行有改动（见下）。
     修订人默认写“改稿助手”，不读取系统用户名；修订时间默认取当前 UTC 时间，--date none 时不写时间。
 
 事实守卫：默认对每处改动用 fact_diff.py 比较改动前后的数字、日期、书名号和引号内容、发文字号、【待补】标记，
@@ -60,18 +70,33 @@ Word 批注（word/comments.xml），批注人同 --author，内容如“疑似�
 原稿已有 comments.xml 时在其后追加，批注编号不与原有批注、修订、书签冲突；没有时新建，
 并在 [Content_Types].xml 补 Override、在 word/_rels/document.xml.rels 补关系（只追加，原有内容逐字不动）。
 
-统计口径（报告“统计”一节与 JSON summary）：
-    changes（改动处数）：按改动计，同一处先删后增算一处，整段新增、整段删除、一次拆分或合并的段落符各算一处；
-    revision_elements（修订元素数）：文档中实际写入的 w:ins、w:del 元素个数（含段落符上的），
-        Word、WPS 审阅窗格按此逐条列出；一处删除跨批注锚点、跨不同格式的 run 时会拆成多个元素，所以通常多于改动处数；
-    revisions = insertions + deletions：沿用 1.0.0 的口径（同一处先删后增算两处），保留以兼容旧调用方。
+与已有修订共存（--keep-existing，1.2.0 起，默认关闭）：
+    默认情况下原稿正文含修订（w:ins、w:del、w:moveFrom、w:moveTo）时退出码 3。加 --keep-existing 后：
+    以“接受原有全部修订后的正文”作为比对基准；含原有修订的段落（moveFrom、moveTo 所在段一律算）、
+    表格行不写新修订，原有修订原样保留，该段（行）在改稿中有变化的列入“未写入”，原因写“该段已有他人修订，未叠加”；
+    段落符带原有删除标记、接受后与下一段连成一段的，几段合起来算一段；
+    不含原有修订的段落、表格行照常写新修订。新修订的编号（w:id）不与原有修订、批注、书签以及页眉页脚等部件中的编号冲突。
 
-回放自检：写出文件前，对生成的正文做两次回放，“全部接受”应等于改后正文，“全部拒绝”应等于原稿正文；
-任何一次不相等都不输出文件。
+统计口径（报告“统计”一节与 JSON summary）：
+    changes（改动处数）：按改动计，同一处先删后增算一处，整段新增、整段删除、一次拆分或合并的段落符、
+        整行新增、整行删除各算一处；
+    revision_elements（修订元素数）：本次写入的 w:ins、w:del 元素个数（含段落符、表格行上的，不含原有修订），
+        Word、WPS 审阅窗格按此逐条列出；一处删除跨批注锚点、跨不同格式的 run 时会拆成多个元素，所以通常多于改动处数；
+    revisions = insertions + deletions：沿用 1.0.0 的口径（同一处先删后增算两处），保留以兼容旧调用方；
+    rows_inserted、rows_deleted：整行新增、整行删除的表格行数；
+    existing_revisions_kept：原稿中原有的修订元素数（w:ins、w:del、w:moveFrom、w:moveTo，含段落符、表格行上的），
+        均原样保留；不加 --keep-existing 时为 0。JSON 顶层 keep_existing 记录是否用了该参数。
+
+回放自检：写出文件前，对生成的正文做以下回放，任何一项不通过都不输出文件：
+    “全部接受”应等于改后正文（未写入的部分按比对基准计）；
+    “只拒绝本次写入的修订”（按本次分配的 w:id 判断，原有修订保持原状）应与原稿逐字一致，
+        包括段落、表格行、单元格的划分以及原有修订的位置、编号和修订人；原有修订元素逐个与原稿相同；
+    “全部拒绝”应等于原稿全部拒绝后的正文。
 
 退出码：0 成功；1 使用 --strict 且存在疑似改动事实（文件照常输出）；
         2 输入错误（文件不存在、原稿不是 docx 或是 .txt/.md、改稿为空、--comment-facts 与 --no-fact-check 同用等）；
-        3 文档不支持（原稿已含修订痕迹、正文结构异常、document.xml.rels 或 [Content_Types].xml 结构异常无法补批注）；
+        3 文档不支持（原稿已含修订痕迹且未加 --keep-existing、正文结构异常、
+          document.xml.rels 或 [Content_Types].xml 结构异常无法补批注）；
         4 回放自检失败（含批注部件校验失败，不留输出文件）。
 只依赖标准库；与 fact_diff.py 放在同一目录。
 """
@@ -99,7 +124,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import fact_diff as fd  # noqa: E402
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DEFAULT_AUTHOR = "改稿助手"
 OUTPUT_SUFFIX = "-修订"
 DOCUMENT_PART = "word/document.xml"
@@ -134,6 +159,9 @@ W_MOVE_FROM, W_MOVE_TO = fd.W_MOVE_FROM, fd.W_MOVE_TO
 W_DOCUMENT, W_BODY, W_R, W_RPR, W_PPR, W_DELTEXT, W_PPR_CHANGE = (
     W + t for t in ("document", "body", "r", "rPr", "pPr", "delText", "pPrChange"))
 W_ID, W_AUTHOR, W_DATE, W_INITIALS = (W + t for t in ("id", "author", "date", "initials"))
+W_TRPR, W_TCPR, W_TBLPREX, W_TRPR_CHANGE = (W + t for t in ("trPr", "tcPr", "tblPrEx", "trPrChange"))
+# 复制单元格属性给新增行时去掉的子元素（单元格级修订、合并标记）
+TCPR_DROP = frozenset(W + t for t in ("cellIns", "cellDel", "cellMerge", "tcPrChange", "vMerge", "hMerge"))
 W_COMMENTS, W_COMMENT, W_ANNOTATION_REF = (W + t for t in ("comments", "comment", "annotationRef"))
 W_CRS, W_CRE, W_CREF = (W + t for t in ("commentRangeStart", "commentRangeEnd", "commentReference"))
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
@@ -146,8 +174,13 @@ LOCK_RULES = (
     ("含超链接", frozenset((W + "hyperlink",))),
 )
 LOCK_NESTED = "含内容控件等嵌套结构"
-REASON_ROWS = "表格行数有变化，该表未写修订"
+REASON_MERGED = "表格含合并单元格且行数有变化，该表未写修订"
 REASON_COLS = "表格列数有变化，该表未写修订"
+REASON_EXISTING = "该段已有他人修订，未叠加"
+REASON_EXISTING_ROW = "该表格行已有他人修订，未叠加"
+REASON_EXISTING_MARK = "插入位置紧挨他人删除的段落符，未写入"
+REASON_ROW_NESTED = "要删除的表格行含嵌套表格，未写入"
+REASON_INTERLEAVE = "表格新增的行与新增段落交错，该表未写修订"
 REASON_CELL = "有改动的单元格含多个段落或手动换行，该表未写修订"
 REASON_NO_ANCHOR = "找不到可放批注的段落"
 REASON_BREAKS = "含手动换行的段落行数有变化"
@@ -197,9 +230,18 @@ def ratio(a: str, b: str) -> float:
 
 
 def _pair_ratio(a: str, b: str, min_sim: float) -> float:
-    """配对用的相似度：先用便宜的上界筛掉明显不像的，达不到门槛的记 0。"""
+    """配对用的相似度：先用便宜的上界筛掉明显不像的，达不到门槛的记 0。
+
+    两行都含制表符且分格数相同（表格行）时，取各格相似度的平均值：表格各行常有相同的单位、部门名称，
+    整行比较容易把“删一行、增一行”误配成改一行（1.2.0 起）。
+    """
     if a == b:
         return 1.0
+    if "\t" in a and "\t" in b:
+        cells_a, cells_b = a.split("\t"), b.split("\t")
+        if len(cells_a) == len(cells_b):
+            value = sum(ratio(x, y) for x, y in zip(cells_a, cells_b)) / len(cells_a)
+            return value if value >= min_sim else 0.0
     matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
     if matcher.real_quick_ratio() < min_sim or matcher.quick_ratio() < min_sim:
         return 0.0
@@ -422,7 +464,7 @@ class Op:
     """一步对齐结果。kind：equal 相同、modify 修改、delete 整段删除、insert 整段新增、
     split 原稿 a 段拆成改稿 b、b2 两段、merge 原稿 a、a2 两段合成改稿 b 段。"""
 
-    __slots__ = ("kind", "a", "b", "a2", "b2", "drop")
+    __slots__ = ("kind", "a", "b", "a2", "b2", "drop", "tbl")
 
     def __init__(self, kind: str, a: Optional[int], b: Optional[int],
                  a2: Optional[int] = None, b2: Optional[int] = None) -> None:
@@ -431,7 +473,8 @@ class Op:
         self.b = b
         self.a2 = a2
         self.b2 = b2
-        self.drop = None  # 新增行落在未写入的表格、段落内时，记所属对象
+        self.drop = None  # 落在未写入的表格内时，记该表格
+        self.tbl = None   # 新增行归到的表格（整行插入）
 
     def a_indexes(self) -> List[int]:
         return [x for x in (self.a, self.a2) if x is not None]
@@ -509,6 +552,17 @@ def para_mark(paragraph: ET.Element, tag: str) -> bool:
     return rpr is not None and rpr.find(tag) is not None
 
 
+def row_mark(row: ET.Element, tag: str) -> bool:
+    """表格行上是否带整行插入（w:trPr/w:ins）或整行删除（w:trPr/w:del）标记。"""
+    trpr = row.find(W_TRPR)
+    return trpr is not None and trpr.find(tag) is not None
+
+
+def has_revision(element: ET.Element) -> bool:
+    """元素（段落、表格行）内是否有修订元素（w:ins、w:del、w:moveFrom、w:moveTo，含段落符、表格行上的）。"""
+    return any(el.tag in REVISION_TAGS for el in element.iter())
+
+
 def cell_text(cell: ET.Element, view: str = "reject") -> str:
     """单元格文字：各段文字（手动换行换成空格、去掉首尾空白）用空格连接，嵌套表格并入。"""
     texts: List[str] = []
@@ -554,7 +608,7 @@ def replay_lines(root: ET.Element, view: str) -> List[str]:
             elif tag == W_TBL:
                 flush()
                 for row in child:
-                    if row.tag == W_TR:
+                    if row.tag == W_TR and not row_mark(row, W_DEL if view == "accept" else W_INS):
                         lines.append("\t".join(cell_text(tc, view) for tc in row if tc.tag == W_TC))
             elif tag != W_SECTPR:
                 walk(child)
@@ -562,6 +616,84 @@ def replay_lines(root: ET.Element, view: str) -> List[str]:
     walk(root if body is None else body)
     flush()
     return [n for n in (norm_line(x) for x in lines) if n]
+
+
+def revision_signature(root: ET.Element, mine: frozenset) -> list:
+    """“只拒绝本次写入的修订”后的正文签名：逐字记下文字及所在的原有修订，段落、表格、行、单元格的边界，
+    以及段落符、表格行上的原有修订。本次写入的修订按 w:id（mine）识别：插入的去掉，删除的还原成普通文字。
+
+    对原稿取签名时 mine 传空集合；两者相等即说明拒绝本次修订后与原稿一致、原有修订原状保留。
+    """
+    out: list = []
+
+    def key(el: ET.Element) -> tuple:
+        return (el.tag, el.get(W_ID), el.get(W_AUTHOR), el.get(W_DATE))
+
+    def mark_of(holder: Optional[ET.Element]) -> Tuple[bool, tuple]:
+        """返回（是否被本次的插入标记吞掉，原有标记）。"""
+        if holder is None:
+            return False, ()
+        marks: list = []
+        for el in holder:
+            if el.tag in REVISION_TAGS:
+                if el.get(W_ID) in mine:
+                    if el.tag in (W_INS, W_MOVE_TO):
+                        return True, ()
+                else:
+                    marks.append(key(el))
+        return False, tuple(marks)
+
+    def inline(element: ET.Element, wrap: tuple) -> None:
+        for child in element:
+            tag = child.tag
+            if tag == W_PPR:
+                continue
+            if tag == W_P:
+                paragraph(child)
+            elif tag == W_TBL:
+                table(child)
+            elif tag in REVISION_TAGS:
+                if child.get(W_ID) in mine:
+                    if tag not in (W_INS, W_MOVE_TO):
+                        inline(child, wrap)
+                else:
+                    inline(child, wrap + (key(child),))
+            elif tag in (W_T, W_DELTEXT):
+                out.extend((ch, wrap) for ch in (child.text or ""))
+            elif tag == W_TAB:
+                out.append(("\t", wrap))
+            elif tag in NEWLINE_TAGS:
+                out.append(("\n", wrap))
+            else:
+                inline(child, wrap)
+
+    def paragraph(p: ET.Element) -> None:
+        inline(p, ())
+        ppr = p.find(W_PPR)
+        swallowed, marks = mark_of(ppr.find(W_RPR) if ppr is not None else None)
+        if not swallowed:
+            out.append(("<p>", marks))
+
+    def table(tbl: ET.Element) -> None:
+        out.append(("<tbl>",))
+        for row in tbl:
+            if row.tag != W_TR:
+                continue
+            swallowed, marks = mark_of(row.find(W_TRPR))
+            if swallowed:
+                continue
+            out.append(("<tr>", marks))
+            for child in row:
+                if child.tag == W_TC:
+                    out.append(("<tc>",))
+                    inline(child, ())
+                elif child.tag not in (W_TRPR, W + "tblPrEx"):
+                    inline(child, ())
+        out.append(("</tbl>",))
+
+    body = root.find(W_BODY)
+    inline(root if body is None else body, ())
+    return out
 
 
 def norm_map(raw: str) -> Tuple[str, List[int]]:
@@ -600,11 +732,19 @@ def to_raw(edit: Edit, norm: str, pos: Sequence[int], offset: int = 0) -> Edit:
 # ---------------------------------------------------------------------------
 
 class Para:
-    """正文中的一个段落：直接子 run 的字符序列，以及能否写修订的判断。"""
+    """正文中的一个段落：直接子 run 的字符序列，以及能否写修订的判断。
+
+    existing 为真表示段内有原有修订（--keep-existing 时才会出现），此时不写新修订；
+    first、first_parent 是该段所在“接受后连成一段”的几段中的第一段及其父元素（在它之前插入新段落），
+    没有连段时就是本段。
+    """
 
     def __init__(self, elem: ET.Element, parent: ET.Element) -> None:
         self.elem = elem
         self.parent = parent
+        self.first = elem
+        self.first_parent = parent
+        self.existing = has_revision(elem)
         self.text = para_text(elem, "reject")
         self.runs: List[Tuple[ET.Element, int, int, list]] = []  # （run，起点，终点，字符单元）
         self.special = False
@@ -635,6 +775,8 @@ class Para:
             self.nested = True
 
     def lock_reason(self) -> str:
+        if self.existing:
+            return REASON_EXISTING
         tags = {el.tag for el in self.elem.iter()}
         for reason, lock in LOCK_RULES:
             if tags & lock:
@@ -653,13 +795,20 @@ class Para:
 
 
 class Table:
+    """正文中的一个表格。texts 按比对基准（接受原有修订后）取各格文字；
+    existing[r] 为真表示第 r 行有原有修订；merged 为真表示表格含合并单元格。"""
+
     def __init__(self, elem: ET.Element, parent: ET.Element, number: int) -> None:
         self.elem = elem
         self.parent = parent
         self.number = number
         self.rows = [r for r in elem if r.tag == W_TR]
         self.cells = [[c for c in r if c.tag == W_TC] for r in self.rows]
-        self.texts = [[cell_text(c) for c in cells] for cells in self.cells]
+        self.texts = [[cell_text(c, "accept") for c in cells] for cells in self.cells]
+        self.existing = [has_revision(r) for r in self.rows]
+        self.merged = any(el.tag in (W + "vMerge", W + "hMerge")
+                          or (el.tag == W + "gridSpan" and el.get(W + "val") not in (None, "1"))
+                          for el in elem.iter())
         self.dropped = ""
 
 
@@ -678,26 +827,54 @@ class Line:
 
 
 def build_model(body: ET.Element) -> List[Line]:
-    """原稿正文逐行：段落按手动换行分行，表格一行为一行；空行不计。"""
+    """原稿正文逐行（比对基准，即接受原有全部修订后的正文；原稿没有修订时就是原稿正文）：
+    段落按手动换行分行，表格一行为一行；空行不计。
+
+    与 replay_lines 的“全部接受”口径一致：段落符带原有删除标记的段与下一段连成一段（遇到表格或正文结束为止），
+    连成的几段合记在最后一段上，算作含原有修订；带原有整行删除标记的表格行不计。
+    """
     lines: List[Line] = []
     count = {"p": 0, "t": 0}
+    pending: List[Tuple[ET.Element, ET.Element]] = []  # 段落符带原有删除标记、等着与下一段连起来的段落
+
+    def add(para: Para, text: str) -> None:
+        offset = 0
+        for raw in text.split("\n"):
+            norm, pos = norm_map(raw)
+            if norm:
+                count["p"] += 1
+                para.line_count += 1
+                lines.append(Line(norm, "原稿第%d段" % count["p"], para=para, start=offset, pos=pos))
+            offset += len(raw) + 1
+
+    def group(last: ET.Element, parent: ET.Element) -> None:
+        members = pending + [(last, parent)]
+        del pending[:]
+        para = Para(last, parent)
+        if len(members) > 1:
+            para.existing = True
+            para.first, para.first_parent = members[0]
+        add(para, "".join(para_text(el, "accept") for el, _ in members))
+
+    def flush() -> None:
+        if pending:
+            last, parent = pending.pop()
+            group(last, parent)
 
     def walk(element: ET.Element) -> None:
         for child in element:
             if child.tag == W_P:
-                para = Para(child, element)
-                offset = 0
-                for raw in para.text.split("\n"):
-                    norm, pos = norm_map(raw)
-                    if norm:
-                        count["p"] += 1
-                        para.line_count += 1
-                        lines.append(Line(norm, "原稿第%d段" % count["p"], para=para, start=offset, pos=pos))
-                    offset += len(raw) + 1
+                if para_mark(child, W_DEL):
+                    pending.append((child, element))
+                    continue
+                group(child, element)
             elif child.tag == W_TBL:
+                flush()
                 count["t"] += 1
                 table = Table(child, element, count["t"])
                 for r, texts in enumerate(table.texts):
+                    if row_mark(table.rows[r], W_DEL):
+                        continue
                     norm = norm_line("\t".join(texts))
                     if norm:
                         lines.append(Line(norm, "原稿第%d个表格第%d行" % (table.number, r + 1), table=table, row=r))
@@ -705,6 +882,7 @@ def build_model(body: ET.Element) -> List[Line]:
                 walk(child)
 
     walk(body)
+    flush()
     return lines
 
 
@@ -715,8 +893,8 @@ def build_model(body: ET.Element) -> List[Line]:
 class Context:
     """修订编号、修订人、时间与计数。"""
 
-    def __init__(self, root: ET.Element, author: str, date: Optional[str]) -> None:
-        top = 0
+    def __init__(self, root: ET.Element, author: str, date: Optional[str], floor: int = 0) -> None:
+        top = floor
         for el in root.iter():
             value = el.get(W_ID)
             if value and value.lstrip("-").isdigit():
@@ -727,11 +905,13 @@ class Context:
         self.insertions = 0
         self.deletions = 0
         self.changes = 0  # 改动处数：同一处先删后增算一处
+        self.issued: set = set()  # 本次分配的修订编号，回放自检时据此区分本次写入的修订
 
     def attrs(self) -> Dict[str, str]:
         attrs = {W_ID: str(self.next_id), W_AUTHOR: self.author}
         if self.date:
             attrs[W_DATE] = self.date
+        self.issued.add(attrs[W_ID])
         self.next_id += 1
         return attrs
 
@@ -889,6 +1069,14 @@ def apply_edits(para: Para, edits: Sequence[Edit], ctx: Context, fallback: Optio
 
 def delete_paragraph(para: Para, ctx: Context) -> None:
     """整段删除：全部有文字的 run 包进 w:del，段落符加删除标记。"""
+    wrap_deleted(para, ctx)
+    mark_paragraph(para.elem, W_DEL, ctx)
+    ctx.deletions += 1
+    ctx.changes += 1
+
+
+def wrap_deleted(para: Para, ctx: Context) -> None:
+    """把段内全部有文字的 run 包进 w:del（w:t 改为 w:delText），零宽锚点留在原位。"""
     texts = {id(run) for run, _, _, _ in para.runs}
     out: List[ET.Element] = []
     current: Optional[ET.Element] = None
@@ -907,9 +1095,141 @@ def delete_paragraph(para: Para, ctx: Context) -> None:
                 sub.set(XML_SPACE, "preserve")
         current.append(run)
     para.elem[:] = out
-    mark_paragraph(para.elem, W_DEL, ctx)
+
+
+def ensure_trpr(row: ET.Element) -> ET.Element:
+    """取表格行的 w:trPr，没有时新建（放在 w:tblPrEx 之后、单元格之前）。"""
+    trpr = row.find(W_TRPR)
+    if trpr is None:
+        trpr = ET.Element(W_TRPR)
+        row.insert(1 if len(row) and row[0].tag == W_TBLPREX else 0, trpr)
+    return trpr
+
+
+def mark_row(row: ET.Element, tag: str, ctx: Context) -> None:
+    """在 w:trPr 中加 w:ins 或 w:del（放在 w:trPrChange 之前），标记整行插入或删除。"""
+    trpr = ensure_trpr(row)
+    index = len(trpr)
+    for k, child in enumerate(trpr):
+        if child.tag == W_TRPR_CHANGE:
+            index = k
+            break
+    trpr.insert(index, ET.Element(tag, ctx.attrs()))
+
+
+def row_lock_reason(table: Table, r: int) -> str:
+    """整行删除前的检查：行内有嵌套表格或锁定内容时返回原因。"""
+    row = table.rows[r]
+    if table.existing[r]:
+        return REASON_EXISTING_ROW
+    for cell in table.cells[r]:
+        if cell.find(".//" + W_TBL) is not None:
+            return REASON_ROW_NESTED
+    for paragraph in row.iter(W_P):
+        reason = Para(paragraph, row).lock_reason()
+        if reason:
+            return reason
+    return ""
+
+
+def delete_row(table: Table, r: int, ctx: Context) -> List[ET.Element]:
+    """整行删除：各单元格段落的文字包进 w:del，w:trPr 加 w:del。返回写过修订的段落。"""
+    row = table.rows[r]
+    touched: List[ET.Element] = []
+    for paragraph in list(row.iter(W_P)):
+        para = Para(paragraph, row)
+        if para.runs:
+            wrap_deleted(para, ctx)
+            touched.append(paragraph)
+    mark_row(row, W_DEL, ctx)
     ctx.deletions += 1
     ctx.changes += 1
+    return touched
+
+
+class RowTemplate:
+    """新增行沿用的属性：取自相邻行，在写修订之前拷贝，已去掉修订标记、合并标记。"""
+
+    def __init__(self, row: ET.Element, cells: Sequence[ET.Element]) -> None:
+        prex = row.find(W_TBLPREX)
+        self.prex = copy.deepcopy(prex) if prex is not None else None
+        trpr = row.find(W_TRPR)
+        self.trpr = copy.deepcopy(trpr) if trpr is not None else None
+        if self.trpr is not None:
+            for child in list(self.trpr):
+                if child.tag in REVISION_TAGS or child.tag == W_TRPR_CHANGE:
+                    self.trpr.remove(child)
+        self.cells: List[tuple] = []
+        for cell in cells:
+            tcpr = cell.find(W_TCPR)
+            if tcpr is not None:
+                tcpr = copy.deepcopy(tcpr)
+                for child in list(tcpr):
+                    if child.tag in TCPR_DROP:
+                        tcpr.remove(child)
+            first = cell.find(W_P)
+            ppr = copy_ppr(first) if first is not None else None
+            rpr = first_run_rpr(first) if first is not None else None
+            self.cells.append((tcpr, ppr, rpr))
+
+
+def build_row(template: RowTemplate, texts: Sequence[str], ctx: Context) -> Tuple[ET.Element, List[ET.Element]]:
+    """整行新增：按模板建行，w:trPr 加 w:ins，各单元格的文字包在 w:ins 中。返回（新行，有文字的段落）。"""
+    row = ET.Element(W_TR)
+    if template.prex is not None:
+        row.append(copy.deepcopy(template.prex))
+    trpr = copy.deepcopy(template.trpr) if template.trpr is not None else ET.Element(W_TRPR)
+    row.append(trpr)
+    trpr.append(ET.Element(W_INS, ctx.attrs()))
+    written: List[ET.Element] = []
+    for (tcpr, ppr, rpr), text in zip(template.cells, texts):
+        cell = ET.SubElement(row, W_TC)
+        if tcpr is not None:
+            cell.append(copy.deepcopy(tcpr))
+        paragraph = ET.SubElement(cell, W_P)
+        if ppr is not None:
+            paragraph.append(copy.deepcopy(ppr))
+        if text:
+            ins = ET.SubElement(paragraph, W_INS, ctx.attrs())
+            ins.append(make_run(copy.deepcopy(rpr) if rpr is not None else None, text))
+            written.append(paragraph)
+    ctx.insertions += 1
+    ctx.changes += 1
+    return row, written
+
+
+def split_row_text(texts: Sequence[str], new_line: str) -> Optional[List[str]]:
+    """把改稿中新增的一行分到各单元格（texts 为模板行各格的原文字）。分不回去（列数不同）时返回 None。
+
+    先按模板各格原有的制表符个数分（与 plan_row 一致），再按一格一段分，
+    最后考虑模板行首尾的空单元格（比对用的行文字去掉了首尾空格）。
+    """
+    parts = new_line.split("\t")
+    n = len(texts)
+    widths = [len(norm_line(t).split("\t")) for t in texts]
+
+    def group(ws: Sequence[int]) -> List[str]:
+        out, offset = [], 0
+        for w in ws:
+            out.append("\t".join(parts[offset:offset + w]))
+            offset += w
+        return out
+
+    if sum(widths) == len(parts):
+        return group(widths)
+    if len(parts) == n:
+        return parts
+    lead = 0
+    while lead < n and not norm_line(texts[lead]):
+        lead += 1
+    trail = n
+    while trail > lead and not norm_line(texts[trail - 1]):
+        trail -= 1
+    if lead or trail < n:
+        middle = widths[lead:trail]
+        if sum(middle) == len(parts):
+            return [""] * lead + group(middle) + [""] * (n - trail)
+    return None
 
 
 def first_run_rpr(paragraph: ET.Element) -> Optional[ET.Element]:
@@ -1221,15 +1541,19 @@ def anchor_comment(paragraph: ET.Element, cid: int) -> None:
 
 def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optional[str],
                 granularity: str = "char", fact_check: bool = True, comment_facts: bool = False,
-                comment_floor: int = -1) -> dict:
-    """在 document.xml 的元素树上写修订（原地修改），返回统计、未写入清单、事实守卫结果、批注和回放预期。
+                comment_floor: int = -1, id_floor: int = 0) -> dict:
+    """在 document.xml 的元素树上写修订（原地修改），返回统计、未写入清单、事实守卫结果、批注、回放预期
+    和本次分配的修订编号（issued）。
 
     comment_facts 为真时，在疑似改动事实的位置放批注范围标记，批注内容在返回值的 comments 中，
     由调用方写进 comments.xml；批注编号大于 comment_floor（原 comments.xml 中最大的编号）和正文中已用的编号。
+    id_floor 为其他部件（页眉页脚、脚注、批注等）中已用的最大编号，新修订编号大于它。
+    原稿含原有修订时（--keep-existing），含原有修订的段落、表格行不写新修订（见 Para.existing、Table.existing）。
     """
     body = root.find(W_BODY)
     if body is None:
         raise UnsupportedError("word/document.xml 中没有正文（w:body），结构异常")
+    existing_kept = sum(1 for el in root.iter() if el.tag in REVISION_TAGS)
     a_lines = build_model(body)
     split_ok = [single_line_para(line) for line in a_lines]
     merge_ok = [False] * len(a_lines)
@@ -1241,9 +1565,10 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
                 merge_ok[k] = True
                 gaps[k] = gap
     ops = align([line.norm for line in a_lines], b_lines, split_ok, merge_ok)
-    ctx = Context(root, author, date)
+    ctx = Context(root, author, date, id_floor)
     for op in ops:
         op.drop = None
+        op.tbl = None
     reasons: Dict[int, str] = {}
     touched: Dict[int, List[ET.Element]] = {}  # 每步写过修订的段落，放批注用
     n = len(ops)
@@ -1264,26 +1589,44 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
         if not table.dropped:
             table.dropped = reason
 
-    # 一、表格：行数、列数、多段单元格的检查
+    # 一、表格：列数、合并单元格、多段单元格、整行增删的检查
     row_plans: Dict[int, list] = {}
+    new_rows: Dict[int, Tuple[RowTemplate, List[str]]] = {}  # 整行新增：（模板，各格文字）
+    reshaped: Dict[int, Table] = {}  # 有整行增删的表格
     for i, op in enumerate(ops):
         line = a_lines[op.a] if op.a is not None else None
         if op.kind == "delete" and line.table is not None:
-            drop_table(line.table, REASON_ROWS)
+            op.tbl = line.table
+            reshaped[id(line.table)] = line.table
+            reason = row_lock_reason(line.table, line.row)
+            if reason:
+                reasons[i] = reason
         elif op.kind == "insert":
             prev = a_lines[prev_a[i]] if prev_a[i] is not None else None
             nxt = a_lines[next_a[i]] if next_a[i] is not None else None
             pt = prev.table if prev is not None else None
             nt = nxt.table if nxt is not None else None
             if pt is not None and pt is nt:
-                op.drop = pt
+                op.tbl = pt
             elif "\t" in b_lines[op.b] and (pt is not None or nt is not None):
-                op.drop = pt if pt is not None else nt
-            if op.drop is not None:
-                drop_table(op.drop, REASON_ROWS)
+                op.tbl = pt if pt is not None else nt
+            if op.tbl is not None:
+                table = op.tbl
+                reshaped[id(table)] = table
+                r = prev.row if table is pt else nxt.row
+                texts = split_row_text(table.texts[r], b_lines[op.b])
+                if texts is None:
+                    drop_table(table, REASON_COLS)
+                else:
+                    new_rows[i] = (RowTemplate(table.rows[r], table.cells[r]), texts)
             elif prev is not None and nxt is not None and prev.para is not None and prev.para is nxt.para:
                 reasons[i] = REASON_INSERT_BREAK
+            elif prev is not None and prev.para is not None and prev.para.existing and para_mark(prev.para.elem, W_DEL):
+                reasons[i] = REASON_EXISTING_MARK
         elif op.kind == "modify" and line.table is not None:
+            if line.table.existing[line.row]:
+                reasons[i] = REASON_EXISTING_ROW
+                continue
             status, value = plan_row(line, b_lines[op.b], granularity)
             if status == "table":
                 drop_table(line.table, value)
@@ -1291,8 +1634,22 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
                 reasons[i] = value
             else:
                 row_plans[i] = value
+    for table in reshaped.values():
+        if table.merged:
+            drop_table(table, REASON_MERGED)
+    # 同一表格的各行（含新增行）在改稿中必须连在一起：中间夹着新增段落时（如两个表格表头相同、对齐串了表），整表不写
+    spans: Dict[int, List[int]] = {}
     for i, op in enumerate(ops):
-        table = op.drop if op.kind == "insert" else (a_lines[op.a].table if op.a is not None else None)
+        table = op.tbl if op.kind == "insert" else (a_lines[op.a].table if op.a is not None else None)
+        if table is not None:
+            spans.setdefault(id(table), []).append(i)
+    for key, idxs in spans.items():
+        if any(ops[k].kind == "insert" and ops[k].tbl is None for k in range(min(idxs), max(idxs) + 1)):
+            table = reshaped.get(key)
+            if table is not None:
+                drop_table(table, REASON_INTERLEAVE)
+    for i, op in enumerate(ops):
+        table = op.tbl if op.kind == "insert" else (a_lines[op.a].table if op.a is not None else None)
         if op.kind != "equal" and table is not None and table.dropped:
             reasons[i] = table.dropped
             op.drop = table
@@ -1328,9 +1685,10 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
 
     # 三、按先后写入
     stats = {"paragraphs_modified": 0, "paragraphs_inserted": 0, "paragraphs_deleted": 0,
-             "paragraphs_split": 0, "paragraphs_merged": 0}
+             "paragraphs_split": 0, "paragraphs_merged": 0, "rows_inserted": 0, "rows_deleted": 0}
     applied = set()
     cursor: Optional[Tuple[ET.Element, ET.Element]] = None
+    row_cursor: Dict[int, ET.Element] = {}  # 各表格中最近处理过的行，整行新增插在它后面
     for i, op in enumerate(ops):
         written = i not in reasons
         if op.kind == "split":
@@ -1367,13 +1725,35 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
                         if edits:
                             apply_edits(para, edits, ctx)
                     touched[i] = [para.elem for para, edits in row_plans[i] if edits]
+                elif written and op.kind == "delete":
+                    touched[i] = delete_row(line.table, line.row, ctx)
+                    stats["rows_deleted"] += 1
+                row_cursor[id(line.table)] = line.table.rows[line.row]
                 cursor = (line.table.parent, line.table.elem)
             if written and op.kind == "modify" and line.norm != b_lines[op.b]:
                 stats["paragraphs_modified"] += 1
-            elif written and op.kind == "delete":
+            elif written and op.kind == "delete" and line.para is not None:
                 stats["paragraphs_deleted"] += 1
             continue
         if not written:
+            continue
+        if op.tbl is not None:  # 整行新增
+            table = op.tbl
+            template, texts = new_rows[i]
+            row, written_paras = build_row(template, texts, ctx)
+            ref = row_cursor.get(id(table))
+            if ref is not None:
+                table.elem.insert(index_of(table.elem, ref) + 1, row)
+            else:
+                nxt = a_lines[next_a[i]] if next_a[i] is not None else None
+                if nxt is not None and nxt.table is table:
+                    table.elem.insert(index_of(table.elem, table.rows[nxt.row]), row)
+                else:
+                    table.elem.append(row)
+            row_cursor[id(table)] = row
+            cursor = (table.parent, table.elem)
+            touched[i] = written_paras
+            stats["rows_inserted"] += 1
             continue
         nxt = a_lines[next_a[i]] if next_a[i] is not None else None
         template = None
@@ -1386,7 +1766,10 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
             parent = cursor[0]
             parent.insert(index_of(parent, cursor[1]) + 1, paragraph)
         elif nxt is not None:
-            parent, ref = (nxt.para.parent, nxt.para.elem) if nxt.para is not None else (nxt.table.parent, nxt.table.elem)
+            if nxt.para is not None:  # 插在“接受后连成一段”的第一段之前
+                parent, ref = nxt.para.first_parent, nxt.para.first
+            else:
+                parent, ref = nxt.table.parent, nxt.table.elem
             parent.insert(index_of(parent, ref), paragraph)
         else:
             parent = body
@@ -1498,7 +1881,9 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
             cid += 1
 
     stats.update({"insertions": ctx.insertions, "deletions": ctx.deletions, "changes": ctx.changes,
-                  "revision_elements": sum(1 for el in root.iter() if el.tag in (W_INS, W_DEL))})
+                  "revision_elements": sum(1 for el in root.iter()
+                                           if el.tag in (W_INS, W_DEL) and el.get(W_ID) in ctx.issued),
+                  "existing_revisions_kept": existing_kept})
     return {
         "stats": stats,
         "not_written": not_written,
@@ -1506,6 +1891,7 @@ def revise_tree(root: ET.Element, b_lines: List[str], author: str, date: Optiona
         "comments": comments,
         "expected_accept": expected_accept,
         "expected_reject": [line.norm for line in a_lines],
+        "issued": frozenset(ctx.issued),
     }
 # ---------------------------------------------------------------------------
 # XML 解析与序列化（命名空间保真）
@@ -1899,8 +2285,18 @@ def first_difference(expected: Sequence[str], actual: Sequence[str]) -> str:
     return "无差异"
 
 
-def self_check(document: bytes, expected_accept: Sequence[str], expected_reject: Sequence[str]) -> None:
-    """回放自检：全部接受应等于改稿，全部拒绝应等于原稿（未写入的段落两侧都按原稿计）。"""
+def existing_revisions(root: ET.Element, mine: frozenset) -> List[bytes]:
+    """原有修订元素（不是本次写入的）逐个序列化，排好序，用于比较是否原样保留。"""
+    return sorted(ET.tostring(el) for el in root.iter() if el.tag in REVISION_TAGS and el.get(W_ID) not in mine)
+
+
+def self_check(document: bytes, expected_accept: Sequence[str], expected_reject: Sequence[str],
+               original: Optional[ET.Element] = None, mine: frozenset = frozenset()) -> None:
+    """回放自检：全部接受应等于改稿；全部拒绝应等于原稿全部拒绝后的正文（未写入的段落两侧都按原稿计）。
+
+    传入原稿正文 original 时再做两项：只拒绝本次写入的修订（mine 为本次分配的编号）后与原稿逐字一致
+    （含段落、表格行、单元格划分和原有修订的位置、编号、修订人），原有修订元素逐个与原稿相同。
+    """
     try:
         root = parse_xml(document)
     except ET.ParseError as exc:
@@ -1909,12 +2305,36 @@ def self_check(document: bytes, expected_accept: Sequence[str], expected_reject:
         actual = replay_lines(root, view)
         if list(actual) != list(expected):
             raise SelfCheckError("回放自检失败（%s）：%s" % (label, first_difference(expected, actual)))
+    if original is None:
+        return
+    want, got = revision_signature(original, frozenset()), revision_signature(root, mine)
+    if want != got:
+        k = next((k for k, (x, y) in enumerate(zip(want, got)) if x != y), min(len(want), len(got)))
+        context = "".join(t[0] if len(t[0]) == 1 else "|" for t in want[max(0, k - 10):k])
+        raise SelfCheckError("回放自检失败（只拒绝本次修订）：与原稿在“%s”之后不一致" % short(context))
+    if existing_revisions(original, frozenset()) != existing_revisions(root, mine):
+        raise SelfCheckError("回放自检失败：原有修订没有原样保留")
+
+
+ID_ATTR_RE = re.compile(rb"""\b[\w.-]+:id\s*=\s*["'](-?\d+)["']""")
+
+
+def parts_id_floor(parts: Dict[str, bytes]) -> int:
+    """正文以外的 word/ 下各 XML 部件（页眉页脚、脚注、批注等）中已用的最大数字编号，没有时为 0。"""
+    top = 0
+    for name, data in parts.items():
+        if name == DOCUMENT_PART or not name.startswith("word/") or not name.endswith(".xml"):
+            continue
+        for match in ID_ATTR_RE.finditer(data):
+            top = max(top, int(match.group(1)))
+    return top
 
 
 def revise(original: Path, revised: Path, output: Optional[Path] = None, author: str = DEFAULT_AUTHOR,
            date: Optional[str] = None, granularity: str = "char", fact_check: bool = True,
-           comment_facts: bool = False) -> dict:
-    """生成修订稿并返回报告。date 为 None 时取当前 UTC 时间，为 "none" 时不写时间。"""
+           comment_facts: bool = False, keep_existing: bool = False) -> dict:
+    """生成修订稿并返回报告。date 为 None 时取当前 UTC 时间，为 "none" 时不写时间。
+    keep_existing 为真时允许原稿含修订（见文件开头“与已有修订共存”）。"""
     if granularity not in GRANULARITIES:
         raise InputError("--granularity 只能是 char、sentence、para")
     if comment_facts and not fact_check:
@@ -1946,14 +2366,18 @@ def revise(original: Path, revised: Path, output: Optional[Path] = None, author:
         raise UnsupportedError("word/document.xml 结构异常（%s）" % exc)
     if root.tag != W_DOCUMENT:
         raise UnsupportedError("word/document.xml 的根元素不是 w:document，结构异常")
-    if any(el.tag in REVISION_TAGS for el in root.iter()):
-        raise UnsupportedError("原稿已含修订痕迹（w:ins、w:del 等），请先在 Word 中接受或拒绝全部修订后再运行")
-    keep_numbered = any(NUMBERED_TEXT_RE.match(line) for line in replay_lines(root, "reject"))
+    if not keep_existing and any(el.tag in REVISION_TAGS for el in root.iter()):
+        raise UnsupportedError("原稿已含修订痕迹（w:ins、w:del 等），请先在 Word 中接受或拒绝全部修订后再运行，"
+                               "或加 --keep-existing 保留原有修订、只在没有修订的段落写新修订")
+    original_root = parse_xml(data)
+    expected_reject = replay_lines(original_root, "reject")
+    keep_numbered = any(NUMBERED_TEXT_RE.match(line) for line in replay_lines(root, "accept"))
     b_lines, md_cleaned = read_revised(revised, keep_numbered)
     floor = comments_floor(parts) if comment_facts else -1
-    result = revise_tree(root, b_lines, author, stamp, granularity, fact_check, comment_facts, floor)
+    result = revise_tree(root, b_lines, author, stamp, granularity, fact_check, comment_facts, floor,
+                         parts_id_floor(parts))
     document = serialize(root, text, decls)
-    self_check(document, result["expected_accept"], result["expected_reject"])
+    self_check(document, result["expected_accept"], expected_reject, original_root, result["issued"])
     replaced = {DOCUMENT_PART: document}
     if result["comments"]:
         replaced.update(comment_parts(parts, result["comments"], author, stamp))
@@ -1978,6 +2402,9 @@ def revise(original: Path, revised: Path, output: Optional[Path] = None, author:
             "paragraphs_deleted": stats["paragraphs_deleted"],
             "paragraphs_split": stats["paragraphs_split"],
             "paragraphs_merged": stats["paragraphs_merged"],
+            "rows_inserted": stats["rows_inserted"],
+            "rows_deleted": stats["rows_deleted"],
+            "existing_revisions_kept": stats["existing_revisions_kept"],
             "not_written": len(result["not_written"]),
             "suspected_fact_changes": len(result["fact_changes"]),
             "fact_comments": len(result["comments"]),
@@ -1985,6 +2412,7 @@ def revise(original: Path, revised: Path, output: Optional[Path] = None, author:
         "not_written": result["not_written"],
         "fact_check": fact_check,
         "comment_facts": comment_facts,
+        "keep_existing": keep_existing,
         "fact_changes": result["fact_changes"],
         "markdown_lines_cleaned": md_cleaned,
         "notes": [NOTE_UNCOUNTED],
@@ -2009,16 +2437,21 @@ def render_markdown(report: dict) -> str:
         "",
         "## 统计",
         "",
-        "- 改动 %d 处（changes：同一处先删后增、整段新增或删除、一次拆分或合并的段落符各算一处）" % s["changes"],
-        "- 修订元素 %d 个（revision_elements：文档中 w:ins、w:del 的个数，Word、WPS 审阅窗格按此逐条列出；"
+        "- 改动 %d 处（changes：同一处先删后增、整段新增或删除、一次拆分或合并的段落符、整行新增或删除各算一处）"
+        % s["changes"],
+        "- 修订元素 %d 个（revision_elements：本次写入的 w:ins、w:del 的个数，Word、WPS 审阅窗格按此逐条列出；"
         "一处删除跨批注锚点或跨不同格式时会拆成多个元素）" % s["revision_elements"],
         "- 插入 %d 处，删除 %d 处（revisions = %d，同一处先删后增算两处）" % (
             s["insertions"], s["deletions"], s["revisions"]),
         "- 段落：修改 %d 段，整段新增 %d 段，整段删除 %d 段，拆分 %d 处，合并 %d 处" % (
             s["paragraphs_modified"], s["paragraphs_inserted"], s["paragraphs_deleted"],
             s["paragraphs_split"], s["paragraphs_merged"]),
+        "- 表格行：整行新增 %d 行，整行删除 %d 行" % (s.get("rows_inserted", 0), s.get("rows_deleted", 0)),
         "",
     ]
+    if report.get("keep_existing"):
+        lines[-1:-1] = ["- 原有修订 %d 个，已原样保留（--keep-existing；含原有修订的段落、表格行未叠加新修订）"
+                        % s.get("existing_revisions_kept", 0)]
     if report.get("markdown_lines_cleaned"):
         lines[-1:-1] = ["- 改稿为 Markdown：%d 行去掉了 #、-、>、** 等标记" % report["markdown_lines_cleaned"]]
     lines += [
@@ -2049,7 +2482,8 @@ def render_markdown(report: dict) -> str:
     else:
         lines.append("未发现。")
     lines += ["", "## 提示", ""] + ["- " + note for note in report.get("notes", [])]
-    lines += ["", "## 回放自检", "", "通过：全部接受等于改后正文，全部拒绝等于原稿正文。"]
+    lines += ["", "## 回放自检", "",
+              "通过：全部接受等于改后正文，只拒绝本次修订等于原稿（原有修订原样保留），全部拒绝等于原稿全部拒绝后的正文。"]
     return "\n".join(lines) + "\n"
 
 
@@ -2075,7 +2509,8 @@ def make_parser() -> argparse.ArgumentParser:
         prog="revise_docx.py",
         description="把改后正文与原稿 .docx 对比，输出带 Word 原生修订痕迹的“<原名>-修订.docx”，"
                     "可在 Word、WPS 的审阅中逐条接受或拒绝。原稿文件不会被修改。",
-        epilog="退出码：0 成功；1 使用 --strict 且存在疑似改动事实；2 输入错误；3 文档不支持；4 回放自检失败。",
+        epilog="退出码：0 成功；1 使用 --strict 且存在疑似改动事实；2 输入错误；"
+               "3 文档不支持（含原稿已有修订而未加 --keep-existing）；4 回放自检失败。",
         formatter_class=_ChineseHelpFormatter,
         add_help=False,
     )
@@ -2093,6 +2528,9 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-fact-check", action="store_true", help="不做事实守卫")
     parser.add_argument("--comment-facts", action="store_true",
                         help="对每条疑似改动事实，在修订处写一条 Word 批注（批注人同 --author）")
+    parser.add_argument("--keep-existing", action="store_true",
+                        help="原稿已含修订时保留原有修订：以接受原有修订后的正文为基准，"
+                             "含原有修订的段落不叠加新修订（列入未写入），其余段落照常写")
     parser.add_argument("--strict", action="store_true", help="存在疑似改动事实时返回 1（文件照常输出）")
     parser.add_argument("--json", action="store_true", help="以 JSON 格式输出报告")
     parser.add_argument("--report", metavar="报告.md", help="另存 Markdown 报告")
@@ -2109,7 +2547,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         report = revise(Path(args.original), Path(args.revised),
                         Path(args.output) if args.output else None, args.author, args.date,
-                        args.granularity, not args.no_fact_check, args.comment_facts)
+                        args.granularity, not args.no_fact_check, args.comment_facts, args.keep_existing)
     except InputError as exc:
         print("错误：%s" % exc, file=sys.stderr)
         return 2

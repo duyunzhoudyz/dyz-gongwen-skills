@@ -3,7 +3,7 @@
 欢迎一线文字工作者和开发者一起完善这个项目。最需要的贡献有四类：
 
 1. **规则纠错**：发现某条规则与《条例》、国标原文或本行业惯例不符，请提 issue，并附上依据（文件名称和条款号）。
-2. **行业包**：医院、高校、中小学、国企、基层 5 个行业包已随 v1.0.0 发布，v1.1.0 起五个行业包均为 Stable，其中 soe 经补规则、小样本复测后升级。欢迎在 Discussions 中补充本行业的模板、术语和红线，或指出与实际做法不符之处。v1.4.0 新增机关办理答复专项包 gongwen-reply（Beta），同样欢迎承办人员补充答复模板、法定期限和救济告知方面的意见。v1.5.0 新增国企一线安全专项包 gongwen-worksite、组织人事外围专项包 gongwen-personnel（均为 Beta），欢迎安全员、组织人事干部补充模板、依据和红线方面的意见。
+2. **行业包**：医院、高校、中小学、国企、基层 5 个行业包已随 v1.0.0 发布，v1.1.0 起五个行业包均为 Stable，其中 soe 经补规则、小样本复测后升级。欢迎在 Discussions 中补充本行业的模板、术语和红线，或指出与实际做法不符之处。v1.4.0 新增机关办理答复专项包 gongwen-reply（Beta），同样欢迎承办人员补充答复模板、法定期限和救济告知方面的意见。v1.5.0 新增国企一线安全专项包 gongwen-worksite、组织人事外围专项包 gongwen-personnel（均为 Beta），欢迎安全员、组织人事干部补充模板、依据和红线方面的意见。v1.6.0 新增群团专项包 gongwen-quntuan（Beta），欢迎工会干部、团干部补充意见。
 3. **评测用例**：你在工作中遇到的真实写作场景，脱敏、虚构化之后可以变成评测用例，帮助我们检验效果。
 4. **试用反馈**：不写代码也能帮上忙。用虚构的材料试一试，把效果好坏告诉我们，做法见 [docs/评测/测试者手册.md](docs/评测/测试者手册.md)。
 
@@ -34,7 +34,7 @@
 
 ## 新增 skill 或行业包
 
-新增前先在 Issue 里说明场景，确认与现有 25 个 skill 的分工不重叠（分工以 `docs/下一轮工作计划.md` 第七节“边界总表”为准，三个专项包 gongwen-reply、gongwen-worksite、gongwen-personnel 均已列入该表）。动手后按下面的清单逐项完成，细节见开发规范对应章节。
+新增前先在 Issue 里说明场景，确认与现有 26 个 skill 的分工不重叠（分工以 `docs/下一轮工作计划.md` 第七节“边界总表”为准，四个专项包 gongwen-reply、gongwen-worksite、gongwen-personnel、gongwen-quntuan 均已列入该表）。动手后按下面的清单逐项完成，细节见开发规范对应章节。
 
 1. **目录结构**（开发规范第 1 至 3 节）：`skills/<名称>/` 下有 `SKILL.md`、`README.md`、`manifest.json`、`references/`、`evals/`，需要脚本时加 `scripts/`。目录名与 `name` 一致，统一 `gongwen-` 前缀。`SKILL.md` 的 `description` 写在一行内，正文不超过 300 行，细节放进 `references/`。`references/_shared/` 由脚本生成，不要手改。
 2. **`manifest.json`**（开发规范第 4 节）。写 `name`、`version`、`status`、`shared`（共享资料清单）和 `prompt_bundle`（提示词版打包清单）。新 skill 的 `status` 一律写 `beta`。改完运行 `python tools/sync_shared.py` 把共享资料同步进来。
@@ -95,7 +95,7 @@
 
 仓库里有三种“版本”，含义不同，不要混用：
 
-- **套件版本**：`.claude-plugin/marketplace.json`（当前 1.5.0），代表整个套件的发布版本，与 README、CHANGELOG、`site/index.html` 的版本口径保持一致；每次对外发版时递增。
+- **套件版本**：`.claude-plugin/marketplace.json`（当前 1.6.0），代表整个套件的发布版本，与 README、CHANGELOG、`site/index.html` 的版本口径保持一致；每次对外发版时递增。
 - **单个 skill / 行业包版本**：`skills/*/manifest.json` 的 `version`，从 v1.3.1 起与套件发行版本保持一致，发版时一起更新，便于用户和维护者凭版本号判断装的是哪一版。
 - **脚本内 `VERSION` 常量**：如 `gongwen_lint.py` 的 `VERSION`，是该脚本输出格式或规则集的自身版本，只在脚本接口或输出结构变化时递增，与前两者无关。
 

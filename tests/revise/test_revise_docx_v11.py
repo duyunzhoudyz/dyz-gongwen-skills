@@ -415,7 +415,7 @@ class NotesAndCountsTest(RevisionTestCase):
         self.assertIn("修订元素 2 个", stdout)
 
     def test_version(self):
-        self.assertEqual(rd.VERSION, "1.1.0")
+        self.assertEqual(rd.VERSION, "1.2.0")
 
 
 if __name__ == "__main__":

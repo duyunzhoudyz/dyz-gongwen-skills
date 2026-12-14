@@ -14,13 +14,15 @@ license: PolyForm-Noncommercial-1.0.0
 
 - 适用：需求说不清（“帮我弄个材料”）；第一次使用；问“你能做什么”“最近要写什么”；一件事要用到几个 skill；建简版画像；切换角色模式；目标 skill 未安装或在网页版时的兜底。
 - 不适用（转交）：一切具体起草和改稿，按 `references/routes.md` 第二部分交对应 skill：法定公文、签报、问文种交 gongwen-draft；总结、计划、汇报、调研、经验、述职、自主方案、年度和专项工作报告、大会工作报告交 gongwen-report；讲话、致辞、主持词交 gongwen-speech；会议记录、纪要、议题材料、督办清单交 gongwen-minutes；信息、简报、新闻稿、推文交 gongwen-brief；对照检查、党建报告、党课、心得交 gongwen-party；上级来文拆任务、出落实方案交 gongwen-implement；整改材料和自查交 gongwen-rectify；报表、计算、图表交 gongwen-data；标题提纲、改稿润色、去 AI 腔、去免责和对冲、核稿、排版分别交 gongwen-title、gongwen-polish、gongwen-humanize、gongwen-direct、gongwen-review、gongwen-format；完整画像、文风学习、禁用词交 gongwen-profile。
-- 行业包：装有行业包时，本行业专用文书交对应行业包，如乡镇迎检汇报交 gongwen-grassroots，医院评审自评交 gongwen-hospital，高校审核评估自评交 gongwen-university，中小学督导自评和致家长的信交 gongwen-k12，国企三重一大议题交 gongwen-soe；专项包同理：建议提案、信访、12345 答复交 gongwen-reply，事故快报、隐患台账交 gongwen-worksite，任前公示、先进事迹交 gongwen-personnel（完整清单见 `references/skill-map.md` 第二部分）；未安装的交对应核心 skill，按单位画像处理，不拒绝（`references/routes.md` 第三部分）。通用文书（通知、总结、讲话等）仍交核心 skill。
+- 行业包：装有行业包时，本行业专用文书交对应行业包，如乡镇迎检汇报交 gongwen-grassroots，医院评审自评交 gongwen-hospital，高校审核评估自评交 gongwen-university，中小学督导自评和致家长的信交 gongwen-k12，国企三重一大议题交 gongwen-soe；专项包同理：建议提案、信访、12345 答复交 gongwen-reply，事故快报、隐患台账交 gongwen-worksite，任前公示、先进事迹交 gongwen-personnel，职代会、帮扶公示、团支部材料交 gongwen-quntuan（完整清单见 `references/skill-map.md` 第二部分）；未安装的交对应核心 skill，按单位画像处理，不拒绝（`references/routes.md` 第三部分）。通用文书（通知、总结、讲话等）仍交核心 skill。
 - 已转交的步骤不代做；路线首站一律是具体 skill，不出公文正文。
 
 ## 开工检查
 
 1. 保密：按 `references/_shared/guardrails.md` 第一条执行。材料有敏感信号时才在回复末尾提示一句，同一会话只说一次；材料带密级标识或“内部资料”“不得外传”等字样的，立即停下，不摘录、不转述，路线和交接卡也不出，建议咨询本单位保密管理部门，口头说“标错了”不足以继续；材料有身份证号、病案号、真实姓名等的，提醒先脱敏再交下一站。
+<!-- prompt:omit -->
    - 有 Python 时，先运行 `python scripts/secret_check.py <文件>` 查保密标识（含页眉页脚），命中即停。
+<!-- /prompt:omit -->
 2. 单位画像：依次查找 `.gongwen/单位画像.md`、`~/.gongwen/单位画像.md`；网页环境看对话开头有无粘贴画像。有则先读取；首次使用且无画像，走专项一；用户不想建档，按 `references/_shared/profiles/roles.md` 第九节“无画像降级”处理。
 3. 角色模式：按 roles.md 第一节的顺序确定（本轮指定、画像、识别信号、教学模式），会话内保持，直到再次切换。党建、组织、纪检材料和对外发布、报上级党组织的材料，叠加严谨模式的提法核对。
 4. 网页提示词版读不到 `references/` 下的文件，按速查表 `references/quick-ref.md` 执行，不凭记忆补规则。
@@ -120,7 +122,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 ### 专项三　能力地图
 
-按 `references/skill-map.md` 第四部分的模板回答：分组介绍 25 个 skill，再列不做的事，最后给 3 条示例说法。不按单位裁剪，25 个名称都要出现，条目照搬模板；末尾一句话提议建简版画像，同意再写文件，不附日历。成熟度如实写。
+按 `references/skill-map.md` 第四部分的模板回答：分组介绍 26 个 skill，再列不做的事，最后给 3 条示例说法。不按单位裁剪，26 个名称都要出现，条目照搬模板；末尾一句话提议建简版画像，同意再写文件，不附日历。成熟度如实写。
 
 ### 专项四　角色模式切换
 
@@ -162,9 +164,11 @@ license: PolyForm-Noncommercial-1.0.0
 
 ## 参考资料
 
+<!-- prompt:omit: 网页提示词版读不到 references 下的文件，按 quick-ref 速查表和本文执行。 -->
 按需读取 `references/` 下：intake.md（维度识别、提问模板、首轮示例、建档）、routes.md（路线表、行业包与未安装兜底、交接卡、拆分示例）、skill-map.md（专项三；是否超出范围）、adaptation.md（模式和单位类型差异）、quick-ref.md（网页提示词版读不到其他文件时）；`_shared/` 下 guardrails.md（开工前，红线优先）、style/output-format.md（交接卡、兜底、安装命令）、profiles/roles.md（模式、无画像降级、首轮交付）、profiles/profile-template.md（建档）。
 | `references/_shared/profiles/calendar.md` | 日历提示 |
 | `references/_shared/profiles/units/` | 按画像的单位类型读对应文件 |
 | `references/_shared/rules/doc-types.md` | 文种初判：第六部分决策表、第七部分易混辨析 |
 | `references/_shared/rules/tiaoli.md` | 文种初判引用的《条例》条款 |
 | `references/_shared/style/ai-tone.md`、`references/_shared/style/defensive.md` | 第四步第 3 条定改稿路线时 |
+<!-- /prompt:omit -->

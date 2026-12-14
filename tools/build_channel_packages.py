@@ -170,6 +170,14 @@ WORKBUDDY_CARDS = {
         ('写个任职前公示', '写份先进事迹材料', '年度考核个人总结'),
         ('Write a pre-appointment public notice', 'Draft a commendation profile', 'Review this draft'),
     ),
+    'gongwen-quntuan': (
+        '公文-群团工作',
+        'Gongwen - Trade Union & Youth League',
+        '职代会筹备与提案答复、集体协商要约书、劳动竞赛方案、困难职工帮扶公示，团支部组织生活会和主题团日。',
+        'Draft workers\' congress plans, proposal replies, collective bargaining requests, labor contest plans, hardship aid notices and Youth League branch materials.',
+        ('写份职代会筹备方案', '困难职工帮扶公示', '团支部组织生活会方案'),
+        ('Draft a workers\' congress plan', 'Write a hardship aid notice', 'Review this draft'),
+    ),
     'gongwen-profile': (
         '公文-单位画像',
         'Gongwen - Unit Profile',

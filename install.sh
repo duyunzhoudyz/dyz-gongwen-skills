@@ -5,7 +5,7 @@
 #   bash install.sh                    # 安装到本机探测到的全部 Agent 工具
 #   bash install.sh --dry-run          # 只演练，不写入任何文件
 #   bash install.sh --install-deps     # 同时安装排版依赖 python-docx、openpyxl
-#   bash install.sh --pack hospital    # 加装行业包或专项包（可选 hospital、university、k12、soe、grassroots、reply、worksite、personnel、all）
+#   bash install.sh --pack hospital    # 加装行业包或专项包（可选 hospital、university、k12、soe、grassroots、reply、worksite、personnel、quntuan、all）
 #   bash install.sh --target qwen      # 只装到指定工具
 #   bash install.sh --uninstall        # 列出可卸载的 skill，加 --yes 才删除
 #   bash install.sh --doctor           # 只读体检：装了哪些、哪一版、是否完整

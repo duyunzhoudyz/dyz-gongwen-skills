@@ -40,6 +40,7 @@ class LocalToolboxIndustryCheckTests(unittest.TestCase):
             "reply": ("tests/reply/specimens", "RPL-"),
             "worksite": ("tests/worksite/specimens", "WKS-"),
             "personnel": ("tests/personnel/specimens", "PSN-"),
+            "quntuan": ("tests/quntuan/specimens", "QTN-"),
         }
         for key, (folder, prefix) in cases.items():
             with self.subTest(pack=key):
@@ -49,7 +50,9 @@ class LocalToolboxIndustryCheckTests(unittest.TestCase):
                 good = sorted((REPO_ROOT / folder).glob("必过*"))[0]
                 res = tb.op_industry_check({"b": good.read_text(encoding="utf-8"), "industry": key})
                 self.assertTrue(res["ok"], res["text"])
-                self.assertNotIn(prefix, res["text"])
+                # “提示：”行会提到未执行的规则编号（如 QTN-006 需 --ref），不算命中
+                findings = "\n".join(ln for ln in res["text"].splitlines() if not ln.startswith("提示"))
+                self.assertNotIn(prefix, findings)
 
     def test_specialty_kind_passed_only_when_known(self):
         text = "关于某某同志任职前的公示\n经研究，拟任命某某同志为办公室主任。\n"

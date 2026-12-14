@@ -148,7 +148,7 @@ license: PolyForm-Noncommercial-1.0.0
 4. 机检：`python scripts/gongwen_lint.py 正文.txt --doc-type <文书类型> --json`（有 `.gongwen/禁用词.md` 加 `--banned .gongwen/禁用词.md`）。本次改动带进来的问题必须改掉；原稿原有、不在本次任务内的列入“转交事项”建议核稿。命中白名单保留（`references/_shared/style/ai-tone.md` 第二部分）。疑似误报不改原标题，说明写明位置和判断。
 5. 没有 Python 或脚本出错的，按 `references/checklist.md` 逐项人工核对（读不到时按本节和自检清单）：字数逐段估算（标题和【起草说明】之后不算），写“约N字（估算）”，上限口径按九成五控制；数字、日期、文号、书名号和引号内的内容、状态词、义务强度词逐项对照原稿和材料。在说明中写“未运行机检和事实比对，已人工逐段核对”。
 <!-- prompt:omit -->
-6. Word 修订稿：原稿是 .docx、用户要“带修订痕迹”“在 Word 里看改了哪里”的，上述核对完成后运行 `python scripts/revise_docx.py <原稿.docx> 正文.txt --json`，输出“原名-修订.docx”（原稿不动），在 Word、WPS 的“审阅”里可逐条接受或拒绝；要把疑似改动事实写成 Word 批注的加 `--comment-facts`，段落拆分、合并写成段落符修订，原稿不是 .docx 的按脚本提示先排成 Word。`self_check` 须为“通过”；`fact_changes` 逐条对应修改说明；`not_written`（域代码、图片、表格行列变化等未写入处）逐条告知用户手工处理；退出码 3 表示原稿已带修订，请用户先在 Word 里全部接受或拒绝后再来。
+6. Word 修订稿：原稿是 .docx、用户要“带修订痕迹”“在 Word 里看改了哪里”的，上述核对完成后运行 `python scripts/revise_docx.py <原稿.docx> 正文.txt --json`，输出“原名-修订.docx”（原稿不动），在 Word、WPS 的“审阅”里可逐条接受或拒绝；要把疑似改动事实写成 Word 批注的加 `--comment-facts`，段落拆分、合并写成段落符修订，原稿不是 .docx 的按脚本提示先排成 Word。`self_check` 须为“通过”；`fact_changes` 逐条对应修改说明；`not_written`（域代码、图片、表格列数变化、含合并单元格的表格增删行等未写入处；表格整行增删写成行修订）逐条告知用户手工处理；原稿已带他人修订的加 `--keep-existing`（保留原有修订，已有修订的段落和表格行不叠加，列入 `not_written`），不加时退出码 3。
 <!-- /prompt:omit -->
 
 ### 第四步　交付
