@@ -636,10 +636,10 @@ Further notes are in [使用须知](使用须知.md) (in Chinese).
 
 ## Releases and roadmap
 
-Current version: `v1.6.0` (unreleased). Most recent release: `v1.3.1` (2026-12-03). Full release history: [CHANGELOG.md](CHANGELOG.md).
+Current version: `v1.6.0` (2026-12-14); `v1.4.0` and `v1.5.0` were released the same day. Previous release: `v1.3.1` (2026-12-03). Full release history: [CHANGELOG.md](CHANGELOG.md).
 
 <details>
-<summary>v1.6.0 changes (unreleased)</summary>
+<summary>v1.6.0 changes</summary>
 
 - Trade-union and Youth League specialty pack `gongwen-quntuan` (`Beta`, trade unions and Youth League branches first): 7 templates covering workers' congress preparation plans, staff-representative proposal solicitation and proposal-handling reports, collective-bargaining request letters, labor-competition plans, public notices of assistance for workers in hardship, Youth League branch organizational-life meeting and theme-day plans, and Youth League member evaluation procedures with blank record forms. Assistance lists and amounts, competition targets, bargaining items, proposal-handling results, and evaluation grades come only from the user; request letters never state wage figures the union has not settled; record documents are blank forms only, never pre-filled "meeting held", "speeches made", or "vote passed" entries; assistance notices omit ID numbers, home addresses, illness names, and disability grades. Dedicated checks `QTN-001` to `QTN-006`; install with `--pack quntuan`. Out of scope: women's federation, science association, and disabled persons' federation documents, union fund audits, and labor-arbitration documents. The suite grows from 25 to 26 skills.
 - Word tracked changes, phase three (`revise_docx.py` 1.2.0): the new `--keep-existing` option keeps other people's existing revisions and diffs against the text with those revisions accepted; paragraphs and table rows that already carry revisions get no new revisions stacked on them; whole table-row insertions and deletions are written as row-level revisions, and a deleted row plus an inserted row are paired by cell similarity; replay self-checks add "rejecting only this run's revisions = original". The Xinchuang real-device acceptance checklist adds section 9, "Word tracked-changes drafts" (R01 to R10, all unverified). Known limitation: when a whole new paragraph sits before a table or at the end of the body, "Reject All" in Word or WPS may leave one extra empty paragraph; not yet verified on real devices.
@@ -649,7 +649,7 @@ Current version: `v1.6.0` (unreleased). Most recent release: `v1.3.1` (2026-12-0
 </details>
 
 <details>
-<summary>v1.5.0 changes (unreleased)</summary>
+<summary>v1.5.0 changes</summary>
 
 - SOE frontline-safety specialty pack `gongwen-worksite` (`Beta`): production safety accident flash and follow-up reports, hazard investigation ledgers and rectification close-out reports, and workshop/team safety inspection circulars; safety training and pre-shift meeting records are blank forms with filling instructions only, never pre-filled "trained" or "signed in" entries. Accident grade, casualties, and direct economic losses are entered by the user and never estimated, with no cause determination or liability findings. Dedicated checks `WKS-001` to `WKS-006`; install with `--pack worksite`. The SOE pack now hands frontline safety documents to this pack.
 - Personnel-paperwork specialty pack `gongwen-personnel` (`Beta`): cadre performance profiles, exemplary-deeds materials, annual appraisal self-summaries and unit comments (civil-service and public-institution grading written separately), pre-appointment public notices, and open recruitment announcements; cadre evaluation reports get a structure card only, with no interview records, vote counts, file reviews, political-review opinions, or disciplinary decisions. Dedicated checks `PSN-001` to `PSN-008`; install with `--pack personnel`. The suite grows from 23 to 25 skills.
@@ -659,7 +659,7 @@ Current version: `v1.6.0` (unreleased). Most recent release: `v1.3.1` (2026-12-0
 </details>
 
 <details>
-<summary>v1.4.0 changes (unreleased)</summary>
+<summary>v1.4.0 changes</summary>
 
 - Word tracked changes: new `revise_docx.py` lets `gongwen-polish`, `gongwen-humanize`, `gongwen-direct`, and the direct-edit mode of `gongwen-review` write a revised draft into a `.docx` original as native Word revisions (`w:ins`/`w:del`) that can be accepted or rejected one by one under Review in Word or WPS; the original is left untouched and the output is saved as `<name>-修订.docx`, using only the Python standard library. Edits are diffed character by character with numbers kept as whole tokens; every change goes through a fact diff, and the file is written only if replaying "accept all = revised draft" and "reject all = original" both pass; paragraphs with field codes, images, hyperlinks, and similar content are skipped and listed for manual handling. `gongwen-format` still writes comments only.
 - Government-reply specialty pack `gongwen-reply` (`Beta`): 7 templates covering replies to deputies' suggestions and CPPCC proposals, petition acceptance notices and handling opinions, review/re-review opinions, government information disclosure replies, and 12345 tickets and online messages; dedicated checks `RPL-001` to `RPL-012` cover remedy notices, statutory deadlines, committed timelines, and personal information; install with `--pack reply`, with full and compact prompt editions included. The suite grows from 22 to 23 skills.
@@ -698,9 +698,9 @@ Current version: `v1.6.0` (unreleased). Most recent release: `v1.3.1` (2026-12-0
 - [x] v1.2.0 (2026-11-22): Xinchuang air-gapped intranet suite, lightweight fast path & single-file HTML layout, prose engine & 300-doc corpus calibration, sector-pack checker upgrades (see expandable details above)
 - [x] v1.3.0 (2026-11-27): three-way classified-gate hardening, shared personal-name detector and expanded rules across hospital/SOE/K-12, 59-doc whole-text regression corpus, prompt omission markers (see expandable details above)
 - [x] v1.3.1 (2026-12-03): fixed installer upgrades and backups, restored the statutory drafting web prompt, aligned skill package versions, and added a build script for all three distribution channels
-- [x] v1.4.0 (unreleased): Word tracked changes via `revise_docx.py`, government-reply specialty pack `gongwen-reply` (`Beta`), gap filling in the hospital, university, K-12, and grassroots packs, and the installer `--doctor` check (see expandable details above)
-- [x] v1.5.0 (unreleased): SOE frontline-safety specialty pack `gongwen-worksite` and personnel-paperwork specialty pack `gongwen-personnel` (both `Beta`), `revise_docx.py` 1.1.0 (paragraph split/merge revisions, fact comments), a higher-vocational quality annual report reference card for universities, and a large-hospital inspection self-assessment template for hospitals (see expandable details above)
-- [x] v1.6.0 (unreleased): trade-union and Youth League specialty pack `gongwen-quntuan` (`Beta`), `revise_docx.py` 1.2.0 (coexisting with existing revisions, whole table-row insertions and deletions), and a first sampled evaluation of the four specialty packs (see expandable details above)
+- [x] v1.4.0 (2026-12-14): Word tracked changes via `revise_docx.py`, government-reply specialty pack `gongwen-reply` (`Beta`), gap filling in the hospital, university, K-12, and grassroots packs, and the installer `--doctor` check (see expandable details above)
+- [x] v1.5.0 (2026-12-14): SOE frontline-safety specialty pack `gongwen-worksite` and personnel-paperwork specialty pack `gongwen-personnel` (both `Beta`), `revise_docx.py` 1.1.0 (paragraph split/merge revisions, fact comments), a higher-vocational quality annual report reference card for universities, and a large-hospital inspection self-assessment template for hospitals (see expandable details above)
+- [x] v1.6.0 (2026-12-14): trade-union and Youth League specialty pack `gongwen-quntuan` (`Beta`), `revise_docx.py` 1.2.0 (coexisting with existing revisions, whole table-row insertions and deletions), and a first sampled evaluation of the four specialty packs (see expandable details above)
 
 **Planned**
 
