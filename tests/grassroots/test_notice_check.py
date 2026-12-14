@@ -890,6 +890,13 @@ class BlankDateTest(NoticeCheckTestCase):
                 result = self.check(self.notice(when))
                 self.assertEqual(self.ids(result, "P1"), ["NTC-023"])
 
+    def test_blank_deadline_with_qian_nei_hits(self):
+        """留空的截止日期多写作“×月 日前”“×月 日内”，同样要报（v1.4.0 评审 P1-3）。"""
+        for when in ("10月 日前", "10月__日前", "10月 日内", "十月　日后"):
+            with self.subTest(when=when):
+                result = self.check(self.notice(when))
+                self.assertEqual(self.ids(result, "P1"), ["NTC-023"])
+
     def test_blank_month_hits(self):
         for when in ("2026年 月 日", "2026年__月__日", "×月20日", "__月20日"):
             with self.subTest(when=when):

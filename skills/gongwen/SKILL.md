@@ -14,7 +14,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 - 适用：需求说不清（“帮我弄个材料”）；第一次使用；问“你能做什么”“最近要写什么”；一件事要用到几个 skill；建简版画像；切换角色模式；目标 skill 未安装或在网页版时的兜底。
 - 不适用（转交）：一切具体起草和改稿，按 `references/routes.md` 第二部分交对应 skill：法定公文、签报、问文种交 gongwen-draft；总结、计划、汇报、调研、经验、述职、自主方案、年度和专项工作报告、大会工作报告交 gongwen-report；讲话、致辞、主持词交 gongwen-speech；会议记录、纪要、议题材料、督办清单交 gongwen-minutes；信息、简报、新闻稿、推文交 gongwen-brief；对照检查、党建报告、党课、心得交 gongwen-party；上级来文拆任务、出落实方案交 gongwen-implement；整改材料和自查交 gongwen-rectify；报表、计算、图表交 gongwen-data；标题提纲、改稿润色、去 AI 腔、去免责和对冲、核稿、排版分别交 gongwen-title、gongwen-polish、gongwen-humanize、gongwen-direct、gongwen-review、gongwen-format；完整画像、文风学习、禁用词交 gongwen-profile。
-- 行业包：装有行业包时，本行业专用文书交对应行业包，如乡镇迎检汇报交 gongwen-grassroots，医院评审自评交 gongwen-hospital，高校审核评估自评交 gongwen-university，中小学督导自评和致家长的信交 gongwen-k12，国企三重一大议题交 gongwen-soe（完整清单见 `references/skill-map.md` 第二部分）；未安装的交对应核心 skill，按单位画像处理，不拒绝（`references/routes.md` 第三部分）。通用文书（通知、总结、讲话等）仍交核心 skill。
+- 行业包：装有行业包时，本行业专用文书交对应行业包，如乡镇迎检汇报交 gongwen-grassroots，医院评审自评交 gongwen-hospital，高校审核评估自评交 gongwen-university，中小学督导自评和致家长的信交 gongwen-k12，国企三重一大议题交 gongwen-soe，代表建议和提案答复、信访和信息公开答复、12345 工单回复交专项包 gongwen-reply（完整清单见 `references/skill-map.md` 第二部分）；未安装的交对应核心 skill，按单位画像处理，不拒绝（`references/routes.md` 第三部分）。通用文书（通知、总结、讲话等）仍交核心 skill。
 - 已转交的步骤不代做；路线首站一律是具体 skill，不出公文正文。
 
 ## 开工检查
@@ -120,7 +120,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 ### 专项三　能力地图
 
-按 `references/skill-map.md` 第四部分的模板回答：分组介绍 22 个 skill，再列不做的事，最后给 3 条示例说法。不按单位裁剪，22 个名称都要出现，条目照搬模板；末尾一句话提议建简版画像，同意再写文件，不附日历。成熟度如实写。
+按 `references/skill-map.md` 第四部分的模板回答：分组介绍 23 个 skill，再列不做的事，最后给 3 条示例说法。不按单位裁剪，23 个名称都要出现，条目照搬模板；末尾一句话提议建简版画像，同意再写文件，不附日历。成熟度如实写。
 
 ### 专项四　角色模式切换
 

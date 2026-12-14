@@ -72,6 +72,7 @@
 | university（高校） | 学院年度总结 → report；审核评估自评 → rectify；校内签报、两级发文判断 → draft；辅导员与学生的谈心谈话提纲 → party |
 | k12（中小学） | 学期和班主任计划总结 → report；督导评估自评 → rectify；致家长的一封信 → draft；家长会讲话 → speech；教研和安全教育记录 → minutes；课后服务方案 → implement |
 | soe（国有企业） | 经营分析、ESG 报告 → report；三重一大议题、董事会议案和决议、总经理办公会纪要 → minutes；改革任务台账 → implement；党建与经营融合经验材料 → party |
+| reply（专项包：机关办理答复） | 代表建议和提案答复函、信息公开答复书 → draft（按函、告知书写，提醒用户自查法定期限和救济告知）；信访处理意见书、复查复核意见书、12345 工单答复 → draft |
 
 其余专用文书按性质交对应核心 skill。
 
