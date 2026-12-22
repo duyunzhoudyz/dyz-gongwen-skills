@@ -1,4 +1,4 @@
-<!-- README_SYNC: source=working-tree; updated=2026-11-30 -->
+<!-- README_SYNC: source=working-tree; updated=2026-12-22 -->
 
 <div align="center">
 
@@ -19,7 +19,7 @@
 [![Skills](https://img.shields.io/badge/skills-26-brightgreen)](#技能地图)
 [![Platforms](https://img.shields.io/badge/platforms-7%20Agent%20tools%20%7C%20web%20LLM%20%7C%20intranet-lightgrey)](#快速开始)
 
-[快速开始](#快速开始) · [信创内网](#信创与政务内网离线使用) · [技能地图](#技能地图) · [直接这样说](#直接这样说) · [效果](#效果) · [常见问题](#常见问题) · [关注与交流](#关注与交流)
+[年底写总结](#年底写总结从这里开始) · [快速开始](#快速开始) · [信创内网](#信创与政务内网离线使用) · [技能地图](#技能地图) · [直接这样说](#直接这样说) · [效果](#效果) · [常见问题](#常见问题) · [关注与交流](#关注与交流)
 
 </div>
 
@@ -47,6 +47,26 @@
 </tr>
 </table>
 <!-- /AD-SLOT -->
+
+---
+
+## 年底写总结，从这里开始
+
+不用先把素材整理漂亮，想到哪记到哪的工作记录，加上报表，就能开始。下面几行取自[医院科室年终总结示例](examples/A-医院科室年终总结/)（材料全部虚构）：
+
+| 你手里的素材 | 写进总结的样子 |
+|---|---|
+| “PCI 1—11月做了612台，去年同期是538台，比去年多了不少。” | 1—11月完成PCI 612台，上年同期为538台，同比增长13.8%，增加74台。 |
+| 报表里 CMI 本年一格空着，备注“今年的病案科还没给” | 标【待补】，并写明找病案科要 |
+| “下半年整改……现在应该上来了，具体数要问质控办。” | 只写上半年 91.8%、未达到 95% 的要求和整改做法，不写“已提升” |
+
+复制这句话，附上素材就能开始：
+
+```text
+写一篇科室年度工作总结，2000 字左右，素材在附件里，不要编数据，缺的数标出来并告诉我找谁要。
+```
+
+不装工具的，把 [综合材料一站式](dist/prompts-bundles/02-综合材料一站式.md) 全文贴进网页大模型，再发这句话和素材。述职、对照检查要写本人经历，没给事例时只出提纲，不代编。素材里有患者、学生等个人信息的，先脱敏再发；涉密和内部材料不要输入联网 AI。
 
 ---
 
@@ -107,7 +127,7 @@ dyz-gongwen-skills 是一套公文写作 Skill，共 26 个（17 个核心 + 5 �
 | DeepSeek、豆包、Kimi 等网页版，或单位内网大模型 | 不用安装，复制提示词，见[方式四](#方式四网页大模型与内网模型不用安装) |
 | Claude Code | 插件市场两行命令，见[方式二](#方式二claude-code-插件市场) |
 | Codex、Cursor、Gemini CLI、GitHub Copilot、Qwen Code、Kimi Code CLI | 一键安装脚本，见[方式一](#方式一一键安装脚本windowsmacoslinux) |
-| 已在用 Agent（含 Cursor / Trae / CodeBuddy 等），不想敲命令 | 复制一句话让 Agent 自己装，见[方式五](#方式五让-agent-自己装) |
+| WorkBuddy、豆包工作、DeepSeek Harness、Trae、CodeBuddy 等 Agent，或不想敲命令 | 复制一句话让 Agent 自己装，见[方式五](#方式五让-agent-自己装) |
 
 Trae、CodeBuddy 的 skills 目录路径尚未完全核实，一键脚本提供了对应目标（`--target trae`、`--target codebuddy`），可以试用，遇到问题请提 Issue。
 
@@ -167,13 +187,17 @@ npx skills add duyunzhoudyz/dyz-gongwen-skills
 
 ### 方式五：让 Agent 自己装
 
-把下面这段话发给你的 Agent（按需把最后一行的 `gongwen-hospital` 改成你所在的行业包；不需要行业包就改成“行业包暂不安装”）：
+适用于 WorkBuddy、豆包工作、DeepSeek Harness、Cursor、Trae、CodeBuddy 等能读写本机文件的 Agent。把下面这段话发给它：
 
 ```text
-请把 https://github.com/duyunzhoudyz/dyz-gongwen-skills 中 skills/ 目录下的核心 skill 安装到你的 skills 目录。
-其中 gongwen-grassroots、gongwen-hospital、gongwen-university、gongwen-k12、gongwen-soe 是行业包，gongwen-reply、gongwen-worksite、gongwen-personnel、gongwen-quntuan 是专项包，
-只装我需要的 gongwen-hospital。装好后告诉我有哪些可用。
+请帮我安装这套公文写作 skill：https://github.com/duyunzhoudyz/dyz-gongwen-skills
+把 skills/ 目录下的 17 个核心 skill 装到你自己的技能目录，每个 skill 的文件夹要完整复制。
+行业包和专项包先不装（名单见仓库 README）。装好后告诉我装到了哪里、有哪些可用。
 ```
+
+需要行业包的，在最后加一句，例如“再加装 gongwen-hospital”。装好后新开一个对话，直接说“帮我写一份年终总结”就行。
+
+如果它说装不了，就手动上传：WorkBuddy 在“技能 → 添加技能 → 上传技能”，豆包工作在“技能 → + 添加 → 上传技能”，选 `skills/` 里需要的那个技能文件夹（要求压缩包的，把文件夹里的内容压缩成 zip）。这两个工具的安装我们还没有逐一实测，遇到问题请提 Issue。
 
 ### 选装行业包
 
@@ -612,7 +636,7 @@ dyz-gongwen-skills 是给机关事业单位、国企文字工作者用的公文�
 
 **2. 没有 Claude，能用吗？**
 
-能。Skill 版支持 Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、Qwen Code、Kimi Code CLI 等工具。没有这些工具的，用提示词版：打开 `dist/prompts-bundles/`（单对话合集）、`dist/prompts-lite/`（≤4000 字精简版）或 `dist/prompts/`（完整版），复制文件内容粘贴到 DeepSeek、豆包、Kimi 等网页大模型，或单位内网部署的模型。
+能。Skill 版支持 Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、Qwen Code、Kimi Code CLI 等工具，也可以装进 WorkBuddy、豆包工作和 DeepSeek Harness（见[方式五](#方式五让-agent-自己装)）。没有这些工具的，用提示词版：打开 `dist/prompts-bundles/`（单对话合集）、`dist/prompts-lite/`（≤4000 字精简版）或 `dist/prompts/`（完整版），复制文件内容粘贴到 DeepSeek、豆包、Kimi 等网页大模型，或单位内网部署的模型。
 
 **3. 单位的材料能直接贴进去吗？**
 

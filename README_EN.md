@@ -1,4 +1,4 @@
-<!-- README_SYNC: source=working-tree; updated=2026-11-30 -->
+<!-- README_SYNC: source=working-tree; updated=2026-12-22 -->
 
 <div align="center">
 
@@ -19,7 +19,7 @@ If this project solves a real problem for you, leave a [Star](https://github.com
 [![Skills](https://img.shields.io/badge/skills-26-brightgreen)](#skill-map)
 [![Platforms](https://img.shields.io/badge/platforms-7%20Agent%20tools%20%7C%20web%20LLM%20%7C%20intranet-lightgrey)](#quick-start)
 
-[Quick start](#quick-start) · [Air-gapped intranet](#xinchuang-and-air-gapped-intranets-offline-use) · [Skill map](#skill-map) · [What to say](#what-to-say) · [Results](#results) · [FAQ](#faq) · [Community](#community-and-contact)
+[Year-end summary](#writing-a-year-end-summary-start-here) · [Quick start](#quick-start) · [Air-gapped intranet](#xinchuang-and-air-gapped-intranets-offline-use) · [Skill map](#skill-map) · [What to say](#what-to-say) · [Results](#results) · [FAQ](#faq) · [Community](#community-and-contact)
 
 </div>
 
@@ -47,6 +47,28 @@ If this project solves a real problem for you, leave a [Star](https://github.com
 </tr>
 </table>
 <!-- /AD-SLOT -->
+
+---
+
+## Writing a year-end summary? Start here
+
+You do not need polished notes first; a rough work log and a spreadsheet are enough to begin. These rows come from the [hospital department annual summary example](examples/A-医院科室年终总结/) (all material is fictional; quotes translated from Chinese):
+
+| What you have | What goes into the summary |
+|---|---|
+| "612 PCI procedures from January to November, 538 in the same period last year, quite a few more." | 612 PCI procedures from January to November versus 538 a year earlier, up 13.8% (74 more). |
+| This year's CMI cell is blank, with the note "medical records office has not provided it yet" | Marked `【待补】` (to be supplied), naming the medical records office as the source |
+| "We worked on it in the second half... it should be up by now, ask the quality office for the figure." | States only the first-half 91.8%, the missed 95% target, and the corrective steps; does not claim improvement |
+
+Copy this request and attach your material:
+
+```text
+写一篇科室年度工作总结，2000 字左右，素材在附件里，不要编数据，缺的数标出来并告诉我找谁要。
+```
+
+("Write a department year-end summary, around 2,000 characters, source material attached. Do not invent data; mark missing figures and tell me who to ask.")
+
+Without a coding agent, paste the full [general-materials bundle](dist/prompts-bundles/02-综合材料一站式.md) into a web LLM, then send this request with your material. Personal duty reports and self-examinations need first-hand experience: without examples from you, only an outline is produced. De-identify patient, student, and other personal information before sending, and never enter classified or internal material into an internet-connected AI tool.
 
 ---
 
@@ -107,7 +129,7 @@ You do not need to memorize all 26 skills. Match what you are working on right n
 | DeepSeek, Doubao, Kimi (web), or an intranet LLM | No install needed; copy a prompt from [Option 4](#option-4-web-llms-and-intranet-models-no-install) |
 | Claude Code | Two commands via the plugin marketplace; see [Option 2](#option-2-claude-code-plugin-marketplace) |
 | Codex, Cursor, Gemini CLI, GitHub Copilot, Qwen Code, Kimi Code CLI | One-line install script; see [Option 1](#option-1-one-line-install-script-windows-macos-linux) |
-| Already inside an agent (Cursor, Trae, CodeBuddy, etc.) and prefer not to run shell commands | Paste one sentence to let the agent install it; see [Option 5](#option-5-let-your-agent-install-it) |
+| WorkBuddy, Doubao Work (豆包工作), DeepSeek Harness, Trae, CodeBuddy, or any agent if you prefer not to run shell commands | Paste one sentence to let the agent install it; see [Option 5](#option-5-let-your-agent-install-it) |
 
 Skills directory paths for Trae and CodeBuddy have not yet been fully verified. The installer includes targets for both (`--target trae`, `--target codebuddy`) for trial use; please open an Issue if you run into problems.
 
@@ -167,13 +189,17 @@ No command line required. Open one of the directories below and paste the file c
 
 ### Option 5: Let your agent install it
 
-Send the prompt below to your agent (replace `gongwen-hospital` on the last line with your sector pack, or replace `install only gongwen-hospital for now` with `skip sector packs for now` if you do not need one):
+Works for agents that can read and write local files, such as WorkBuddy, Doubao Work, DeepSeek Harness, Cursor, Trae, and CodeBuddy. Send it this message:
 
 ```text
-Please install the core skills from the skills/ directory of https://github.com/duyunzhoudyz/dyz-gongwen-skills into your skills directory.
-Among them, gongwen-grassroots, gongwen-hospital, gongwen-university, gongwen-k12, and gongwen-soe are sector packs, and gongwen-reply, gongwen-worksite, gongwen-personnel, and gongwen-quntuan are specialty packs;
-install only gongwen-hospital for now, and tell me which skills are available when finished.
+Please install this Chinese official-document writing skill suite for me: https://github.com/duyunzhoudyz/dyz-gongwen-skills
+Install the 17 core skills under skills/ into your own skills directory, copying each skill folder in full.
+Skip the sector and specialty packs for now (they are listed in the repository README). When finished, tell me where they were installed and which ones are available.
 ```
+
+If you need a pack, add a line such as "Also install gongwen-hospital." Then start a new chat and simply ask for a year-end summary.
+
+If the agent says it cannot install them, upload manually: in WorkBuddy use 技能 > 添加技能 > 上传技能, in Doubao Work use 技能 > + 添加 > 上传技能, and pick the skill folder you need from `skills/` (if a package is required, zip the contents of that folder). We have not yet tested installation in these two clients; please open an Issue if you run into problems.
 
 ### Installing sector packs
 
@@ -612,7 +638,7 @@ dyz-gongwen-skills is a suite of Chinese official-document writing skills for st
 
 **2. Can I use it without Claude?**
 
-Yes. The skill edition supports Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Qwen Code, Kimi Code CLI, and similar agents. Without an agent tool, use the prompt editions: open `dist/prompts-bundles/` (single-chat bundles), `dist/prompts-lite/` (`<=4,000`-char compact prompts), or `dist/prompts/` (full prompts), and paste the file contents into DeepSeek, Doubao, Kimi, or an on-premises intranet LLM.
+Yes. The skill edition supports Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Qwen Code, Kimi Code CLI, and similar agents, and it can also be installed in WorkBuddy, Doubao Work, and DeepSeek Harness (see [Option 5](#option-5-let-your-agent-install-it)). Without an agent tool, use the prompt editions: open `dist/prompts-bundles/` (single-chat bundles), `dist/prompts-lite/` (`<=4,000`-char compact prompts), or `dist/prompts/` (full prompts), and paste the file contents into DeepSeek, Doubao, Kimi, or an on-premises intranet LLM.
 
 **3. Can I paste real internal documents from my organization?**
 
