@@ -1,10 +1,14 @@
-<!-- README_SYNC: source=working-tree; updated=2026-12-22 -->
+<!-- README_SYNC: source=working-tree; updated=2026-12-23 -->
 
 <div align="center">
 
 简体中文 · [English](README_EN.md)
 
 # 公文 Skills · dyz-gongwen-skills
+
+<a href="https://duyunzhoudyz.github.io/dyz-gongwen-skills/assets/promo/redline.mp4"><img src="docs/assets/promo/redline.webp" width="960" alt="29 秒动画《红线》：一条红线划掉 AI 腔，把素材里的数牵进总结，缺的数标【待补】，再按 GB/T 9704 排成红头文件" /></a>
+
+<sub>29 秒看懂它做什么。点画面看有声高清版。示例内容为虚构，画面字体为示意。</sub>
 
 给机关、学校、企事业单位写材料的 26 个 AI Skill：事实只用你给的素材，格式按 GB/T 9704 国标，13 类机检规则把关，涉密内容先停手提醒。支持 7 种 Agent 工具、网页大模型提示词版，以及政务内网离线使用。
 

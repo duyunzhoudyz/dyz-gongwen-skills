@@ -1,10 +1,14 @@
-<!-- README_SYNC: source=working-tree; updated=2026-12-22 -->
+<!-- README_SYNC: source=working-tree; updated=2026-12-23 -->
 
 <div align="center">
 
 [简体中文](README.md) · English
 
 # dyz-gongwen-skills · Chinese Official Document (公文) Skills
+
+<a href="https://duyunzhoudyz.github.io/dyz-gongwen-skills/assets/promo/redline-en.mp4"><img src="docs/assets/promo/redline-en.webp" width="960" alt="29-second animation: one red line strikes out AI filler, carries figures from your notes into the summary, marks missing data as 待补 (to be supplied), then sets the page to the GB/T 9704 standard" /></a>
+
+<sub>What it does in 29 seconds. Click for the HD version with sound. Samples are fictional and on-screen fonts are illustrative.</sub>
 
 26 AI skills for writing Chinese official documents (公文, *gongwen*) in government agencies, schools, public institutions, and enterprises: drafts use only the facts you provide, format Word files to the GB/T 9704 national standard, run 13 categories of automated lint checks, and stop on classified markings. Works across 7 coding agents, web LLM chat prompts, and air-gapped intranet workstations.
 
